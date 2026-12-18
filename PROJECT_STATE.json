@@ -1,22 +1,27 @@
 {
   "project": "VIRTULAB 3D",
   "title": "Virtual Analytical Laboratory",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "date": "2026-12-18",
-  "priorVersions": [],
+  "priorVersions": [
+    {
+      "version": "0.1.0",
+      "branch": "dev/virtulab-v0.1.0",
+      "commit": "e9ba308b86d72396decdfacc3e50a344253f2464"
+    }
+  ],
   "schema": 1,
   "repository": {
     "url": "https://github.com/scientifica007/3D_Laboratory",
-    "branch": "dev/virtulab-v0.1.0",
+    "branch": "dev/virtulab-v0.2.0",
     "mainAtStart": "e3926f8e900576872cc62349cf0eb1cafbb7cdc5",
-    "runtimeCommit": "5976a16c159f35d0f5ad20c423bf61aafa3ecd2f",
     "merged": false,
     "sitePublishedByRelease": false
   },
   "runtime": {
     "entry": "index.html",
     "offline": true,
-    "sha256": "4c1bbfee33f5b477f42e28a50b3d96cbd57171f4dc6e948608570c713a86acdd",
+    "sha256": "42545856a8a4ee859833d26da85286e8148655b68be3e2c983e87103a38cd348",
     "requires": "WebGL 2",
     "languages": [
       "ar",
@@ -39,16 +44,20 @@
     "render": "Three.js and targets",
     "model": "sample, evidence, TH, rule review, persistence checks",
     "app": "input, views and diagnostics",
-    "ui": "map, controls, localised judgements"
+    "ui": "map, controls, localised judgements",
+    "bench": "CHM-B01: TH-01 plus independent DIL-01 and VOL-01 arithmetic practice"
   },
   "readiness": {
     "world": "walkable prototype",
     "rooms": {
       "defined": 20,
-      "arrivalPointsInRooms": 19,
-      "restricted": [
-        "MB"
-      ]
+      "arrivalPointsInRooms": 20,
+      "restricted": [],
+      "totalGrossAreaM2": 2090,
+      "MB": {
+        "areaM2": 130.5,
+        "scope": "visits, synthetic geometric fields and observation log"
+      }
     },
     "inventory": "7 portable items, 6 accounting pools",
     "lab": "TH-01 L3, simulated school limits only",
@@ -70,15 +79,16 @@
       "AI-0 local rules",
       "AI-1 user-controlled export"
     ],
-    "persistence": "one session and JSON backup, same schema only",
+    "persistence": "one local session. Full backup v0.1.0 and v0.2.0, schema 1",
     "QMS": "future",
     "accreditation": "future",
     "LIMS": "partial, one order",
-    "otherMethods": "preview or planned"
+    "otherMethods": "DIL-01 and VOL-01: computational exercises only",
+    "proximity": "3.42 m, local area and line of sight, two-sided door control"
   },
   "tests": {
     "unit": {
-      "passed": 38,
+      "passed": 49,
       "failed": 0,
       "log": "evidence/unit-tests.txt"
     },
@@ -86,26 +96,27 @@
     "performanceGoalMetInTest": false,
     "firefox": {
       "version": "153.0",
-      "passed": 40,
+      "passed": 53,
       "errors": [],
       "offline": true,
       "benchFPS": {
-        "balanced": 18.25,
-        "low": 37.65
+        "balanced": 19.34,
+        "low": 34.05
       },
       "log": "evidence/firefox.json"
     },
     "chromium": {
       "version": "141.0.7390.0",
-      "passed": 40,
+      "passed": 53,
       "errors": [],
       "offline": true,
       "benchFPS": {
-        "balanced": 4.96,
-        "low": 7.63
+        "balanced": 3.79,
+        "low": 6.84
       },
       "log": "evidence/chromium.json"
-    }
+    },
+    "walkableRoomArrivals": 20
   },
   "decisions": "docs/DECISION_LOG.md",
   "references": "docs/REFERENCES.md",
@@ -113,7 +124,7 @@
   "handoff": "HANDOVER.md",
   "roadmap": "ROADMAP.md",
   "pending": [
-    "User device observations",
+    "Independent device measurements and second field review after spatial fixes",
     "Scientific procedure and performance validation",
     "Uncertainty, volumetric readings and QC extension",
     "T06 and LATS",
@@ -124,5 +135,34 @@
     "Improve motion rendering",
     "Manual burette readings and separate error attribution",
     "Keep evidence and regression tests"
-  ]
+  ],
+  "governance": {
+    "file": "GOVERNANCE.md",
+    "decision": "D13",
+    "effective": "2026-12-18",
+    "duration": "project lifetime unless superseded by owner",
+    "publicByDesign": true,
+    "authorized": [
+      "read repository",
+      "create development branches",
+      "add, edit, commit and push to development branches",
+      "open pull requests",
+      "publish project code, 3D models, documentation and resources with rights cleared",
+      "record versions, issues, improvements and tests",
+      "prepare stable releases"
+    ],
+    "explicitOwnerApproval": [
+      "merge to main",
+      "stable GitHub Pages publication",
+      "delete important branches or releases",
+      "irreversible removal or replacement",
+      "history rewrite",
+      "force push",
+      "license adoption or change",
+      "paid services",
+      "publish personal or confidential data or API keys"
+    ],
+    "projectLicense": null,
+    "licenseProposalOnly": "Apache-2.0"
+  }
 }

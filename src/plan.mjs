@@ -1,5 +1,5 @@
 // Metres. +x east, +z south. Each rectangle includes its half-walls.
-// A room's door faces the indicated direction. Only MB is reserved.
+// A room's door faces the indicated direction. The east annex retains its original door on the corridor.
 const data = [
   ["ADM", -6, 9, 6, 20, "S", "البهو والاستقبال", "Accueil", "Main lobby"],
   [
@@ -94,12 +94,12 @@ const data = [
     "MB",
     20.5,
     -20,
-    25,
+    35,
     -11,
     "S",
-    "الأحياء الدقيقة · مقيّد",
-    "Microbiologie · fermé",
-    "Microbiology · closed",
+    "مخبر الأحياء الدقيقة",
+    "Microbiologie",
+    "Microbiology",
   ],
 ];
 export const rooms = data.map(([id, x1, z1, x2, z2, side, ...name]) => ({
@@ -110,6 +110,7 @@ export const rooms = data.map(([id, x1, z1, x2, z2, side, ...name]) => ({
   z2,
   side,
   name,
+  doorX: id === "MB" ? 22.75 : (x1 + x2) / 2,
   x: (x1 + x2) / 2,
   z: (z1 + z2) / 2,
   area: (x2 - x1) * (z2 - z1),
@@ -121,28 +122,40 @@ export const zones = {
   EXT: ["الساحة الخارجية", "Parvis", "Forecourt"],
 };
 export const roomAt = (x, z) =>
-  Math.abs(x) > 25 || Math.abs(z) > 20
-    ? "EXT"
-    : rooms.find((r) => x >= r.x1 && x <= r.x2 && z >= r.z1 && z <= r.z2)?.id ||
-      "COR";
+  rooms.find((r) => x >= r.x1 && x <= r.x2 && z >= r.z1 && z <= r.z2)?.id ||
+  (Math.abs(x) > 25 || Math.abs(z) > 20 ? "EXT" : "COR");
 export const stops = {
+  MB: [21.86, -15.45, -Math.PI / 2, -0.06],
+  WST: [18.25, -16.5, 0, -0.27],
   EXT: [0, 30, 0, 0.055],
   ADM: [0, 18, 0, -0.05],
   SMP: [10.5, 16.46, 0, -0.18],
-  STO: [-10.5, 16.15, 0, -0.18],
+  STO: [-10.5, 15.33, 0, -0.18],
   CHM: [7.8, 3.15, -0.155, -0.144],
   PRE: [-8.25, 2.29, 0, -0.22],
   COR: [0.1, 7, 0, -0.04],
   EXIT: [0, -23, Math.PI, 0],
 };
 for (const r of rooms)
-  if (!stops[r.id] && r.id !== "MB")
+  if (!stops[r.id])
     stops[r.id] = [
       r.x,
       r.z + (r.side === "N" ? -1.4 : 1.4),
       r.side === "N" ? Math.PI : 0,
       -0.14,
     ];
+// Door viewpoints remain on the corridor side, so a visit can start before crossing.
+export const viewpoints = {
+  "BAL-S": [12.85, 18.54, 0, -0.24],
+  "STO-N": [-10.5, 6.65, Math.PI, 0.09],
+  "MB-ENTRY": [22.75, -8.95, 0, 0.005],
+  "MB-REG": [24.22, -16.75, 0, -0.18],
+  "MB-REV": [33.5, -16.64, 0, -0.18],
+  "MB-OPT1": [28.3, -15.45, 0, -0.16],
+  "MB-OPT2": [30.56, -15.45, 0, -0.16],
+  "MB-OPT3": [28.3, -15.45, Math.PI, -0.16],
+  "MB-OPT4": [30.56, -15.45, Math.PI, -0.16],
+};
 export const routes = [
   [
     "#1177c1",
@@ -176,7 +189,8 @@ export const routes = [
     "Matériel propre",
     "Clean supply",
     [
-      [-10.5, 14],
+      [-8.3, 14.8],
+      [-10.5, 14.8],
       [-10.5, 7],
       [8.25, 7],
       [8.25, 2],
@@ -271,9 +285,9 @@ export const routes = [
 export const surfaces = {
   SMP: { x: 10.5, z: 13.82, y: 0.94, room: "SMP", n: 5 },
   CHM: { x: 9.55, z: 0.45, y: 0.94, room: "CHM", n: 4 },
-  STO: { x: -9.6, z: 13.35, y: 0.94, room: "STO", n: 5 },
-  shelf: { x: -11.76, z: 13.14, y: 1.21, room: "STO", n: 3, inside: "cabinet" },
-  tray: { x: -9.6, z: 13.4, y: 0.693, room: "STO", n: 3, inside: "drawer" },
+  STO: { x: -8.3, z: 13.35, y: 0.94, room: "STO", n: 5 },
+  shelf: { x: -12.54, z: 13.14, y: 1.21, room: "STO", n: 3, inside: "cabinet" },
+  tray: { x: -8.3, z: 13.4, y: 0.693, room: "STO", n: 3, inside: "drawer" },
   PRE: { x: -8.25, z: 0, y: 0.94, room: "PRE", n: 6 },
 };
 export const slots = (id, open = {}) => {
@@ -383,4 +397,15 @@ export function lineOfSight(p, x, z, walls, open, ignore) {
     )
       return false;
   return true;
+}
+
+// Horizontal reach to the target centre. Door controls work from either side.
+export const reach = 3.42;
+export function proximity(p, t, walls, open, zone = roomAt(...p)) {
+  if (t.disabled || (t.type !== "door" && roomAt(t.x, t.z) !== zone))
+    return null;
+  const distance = Math.hypot(t.x - p[0], t.z - p[1]);
+  if (distance > reach || !lineOfSight(p, t.x, t.z, walls, open, t.id))
+    return null;
+  return distance;
 }

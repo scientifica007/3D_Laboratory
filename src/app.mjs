@@ -1,6 +1,9 @@
+import { methods, tabs, exercise, practice, example } from "./bench.mjs";
 import { createScene } from "./render.mjs";
 import {
   rooms,
+  viewpoints,
+  reach,
   zones,
   roomAt,
   stops,
@@ -89,6 +92,9 @@ let g,
   near = [],
   focus = null,
   pane = "",
+  method = "TH-01",
+  practiceInputs = [],
+  practiceResult = null,
   item = "",
   lastLocation = "",
   frameCount = 0,
@@ -213,7 +219,7 @@ function diagnostics() {
 function words() {
   return {
     map: lang("الخريطة", "Plan", "Map"),
-    lab: lang("معايرة الصلابة", "Titrage TH", "Titration"),
+    lab: lang("منضدة التحاليل", "Paillasse", "Analysis bench"),
     intake: lang("طلب التحليل", "Demande", "Request"),
     journal: lang("السجل", "Journal", "Log"),
     report: lang("التقييم", "Bilan", "Review"),
@@ -272,6 +278,20 @@ function words() {
   };
 }
 const devInfo = {
+  "MB-REG": ["سجل الملاحظات", "Registre d’observation", "Observation log"],
+  "MB-REV": ["مراجعة الصور", "Revue d’images", "Image review"],
+  ...Object.fromEntries(
+    [1, 2, 3, 4].map((n) => [
+      "MB-OPT" + n,
+      ["مجهر تعليمي " + n, "Microscope " + n, "Microscope " + n],
+    ]),
+  ),
+  ...Object.fromEntries(
+    [1, 2, 3].map((n) => [
+      "W-0" + n,
+      ["حاوية W-0" + n, "Bac W-0" + n, "Bin W-0" + n],
+    ]),
+  ),
   "PH-01": ["مقياس الأس الهيدروجيني", "pH-mètre", "pH meter"],
   "BAL-01": ["ميزان تحليلي", "Balance analytique", "Analytical balance"],
   "BAL-S": ["ميزان الاستقبال", "Balance de réception", "Intake balance"],
@@ -281,8 +301,7 @@ const devInfo = {
 function name(t) {
   const w = words(),
     id = t.id;
-  if (t.type === "door" || t.type === "locked")
-    return w.door + " · " + zone(t.room.split("-")[0]);
+  if (t.type === "door") return w.door + " · " + zone(t.room.split("-")[0]);
   if (t.type === "item") return local(objects[id]);
   if (t.type === "info") return local(devInfo[id]);
   if (t.type === "surface") return w[id] || w.surface + " " + b(id);
@@ -338,7 +357,7 @@ function menu() {
     btn("intake", w.intake, "action", "report") +
     btn("map", w.map + kbd("M"), "", "map") +
     btn("items", lang("تفاعل", "Objets", "Interact") + kbd("Q"), "", "items") +
-    btn("lab", lang("المعايرة", "Titrage", "Titrate"), "", "lab") +
+    btn("lab", lang("المنضدة", "Paillasse", "Bench"), "", "lab") +
     btn("journal", w.journal, "", "journal") +
     '<span class="separator"></span>' +
     btn("settings", "", "", "settings", w.settings) +
@@ -388,8 +407,17 @@ function update(saveNow = true) {
   context();
   if (saveNow) save();
 }
+function resolvePosition(state, importing = false) {
+  const p = state.world.pose;
+  if (!blocked(p[0], p[1], g.walls, state.world.open)) return;
+  if (importing && state.events.at(-1)?.type !== "upgrade")
+    throw Error("blocked");
+  const dest = stops[roomAt(...p)] || stops.EXT;
+  state.world.pose = [...dest];
+  record(state, "relocate", "layout", { pose: p }, { pose: dest }, "system");
+}
 function jump(id) {
-  const p = stops[id];
+  const p = stops[id] || viewpoints[id];
   if (!p || blocked(p[0], p[1], g.walls, s.world.open))
     return post(words().locked, true);
   const before = where();
@@ -416,7 +444,8 @@ function display(title, body, ico = "items", wide = false, keep = false) {
   look = null;
   panel.hidden = $("veil").hidden = false;
   panel.className = wide ? "wide" : "";
-  $("veil").className = pane === "lab" && atBench() ? "macro" : "";
+  $("veil").className =
+    pane === "lab" && atBench() && method === "TH-01" ? "macro" : "";
   panel.innerHTML =
     "<header>" +
     icon(ico) +
@@ -443,6 +472,10 @@ const mapButtons = () =>
       btn("go:" + k, b(k) + " " + zone(k).split(" ")[0], "soft"),
     ),
   );
+function devicePoint(id) {
+  const t = g.targets.find((o) => o.type === "info" && o.id === id);
+  return [t.x, t.z];
+}
 function routeView() {
   const w = words();
   const controls = routes
@@ -457,23 +490,132 @@ function routeView() {
  <div>${flex(btn("go:EXT", w.exit, "soft", "pin"), btn("go:COR", zone("COR")))}
  ${h(lang("انتقال مباشر", "Accès direct", "Jump to a location"))}
  <input id="filter" type="search" placeholder="${lang("ابحث عن قاعة أو أداة", "Salle ou objet", "Room or object")}">
- <div class="list roomlist" style="margin-top:9px">${rooms.map((r) => rowButton(r.id === "MB" ? "locked" : "go:" + r.id, zone(r.id), r.id)).join("")}
+ <div class="list roomlist" style="margin-top:9px">${rooms.map((r) => rowButton("go:" + r.id, zone(r.id), r.id)).join("")}
+ ${rowButton("go:STO-N", lang("المدخل الشمالي للمخزن", "Entrée nord du magasin", "North supply entrance"), "STO-N")}
+ ${rowButton("go:MB-ENTRY", lang("مدخل مخبر الأحياء الدقيقة", "Entrée microbiologie", "Microbiology entrance"), "MB")}
  ${Object.keys(objects)
    .map((k) => rowButton("go:" + locate(k), local(objects[k]), locate(k)))
    .join("")}
  ${Object.keys(devInfo)
    .map((id) =>
      rowButton(
-       "go:" + (id === "BAL-S" ? "SMP" : "CHM"),
+       "go:" + (viewpoints[id] ? id : roomAt(...devicePoint(id))),
        local(devInfo[id]),
        id,
      ),
    )
    .join("")}</div>
- ${small(lang("الأخضر للمناطق التفاعلية، والرمادي للمعاينة، والبني للمحجوزة.", "Vert interactif, gris aperçu, brun réservé.", "Green interactive, grey preview, brown reserved."))}</div></div>`;
+ ${small(lang("الأخضر لغرف ذات تفاعل محلي والرمادي للمعاينة.", "Vert pour les interactions locales, gris pour les aperçus.", "Green for local interactions, grey for previews."))}</div></div>`;
+}
+// Synthetic optical fields for practising observation and record keeping.
+function opticalView() {
+  const picks = s.events.filter(
+    (e) =>
+      e.type === "observation" &&
+      e.location === "MB" &&
+      /^MB-OPT[1-4]$/.test(e.target),
+  );
+  const intro = badge(item) + h(local(devInfo[item]));
+  if (item === "MB-REG" || item === "MB-REV") {
+    return (
+      intro +
+      note(
+        lang(
+          "قارن تدويناتك في المجاهر الأربعة. يبيّن السجل آخر المحاولات في هذه الجلسة.",
+          "Comparer les relevés des quatre microscopes de cette session.",
+          "Review observations from the four microscopes in this session.",
+        ),
+      ) +
+      (picks.length
+        ? card(
+            picks
+              .slice(-12)
+              .reverse()
+              .map((e) =>
+                field(
+                  b(e.target + " · E" + e.id),
+                  b(e.after.count + " / " + e.after.expected),
+                ),
+              )
+              .join(""),
+          )
+        : small(
+            lang(
+              "انتقل إلى إحدى منضدتي الملاحظة، واقترب من المجهر واضغط Q.",
+              "Approchez-vous du microscope puis appuyez sur Q.",
+              "Move near a microscope and press Q.",
+            ),
+          ))
+    );
+  }
+  const n = Number(item.at(-1)),
+    expected = [0, 4, 6, 3, 5][n];
+  const points = [
+    [42, 74],
+    [108, 122],
+    [64, 105],
+    [125, 59],
+    [53, 46],
+    [78, 138],
+    [116, 86],
+    [87, 34],
+    [81, 79],
+    [40, 115],
+    [137, 98],
+    [88, 110],
+  ];
+  const fieldView =
+    '<svg viewBox="0 0 180 180" style="width:100%;max-height:240px" aria-label="MB ' +
+    n +
+    '"><circle cx="90" cy="90" r="85" fill="#0e3e50"/><circle cx="90" cy="90" r="76" fill="#e1f6f5" stroke="#94b6ba" stroke-width="2"/><g transform="rotate(' +
+    n * 37 +
+    ' 90 90)">' +
+    points
+      .map(([x, y], i) =>
+        i < expected
+          ? '<circle cx="' +
+            x +
+            '" cy="' +
+            y +
+            '" r="6.4" stroke="#1466a1" stroke-width="3" fill="none"/>'
+          : '<rect x="' +
+            (x - 4) +
+            '" y="' +
+            (y - 4) +
+            '" width="8" height="8" fill="#ce6f38"/>',
+      )
+      .join("") +
+    "</g></svg>";
+  const last = picks.findLast((e) => e.target === item);
+  return (
+    intro +
+    small(
+      lang(
+        "مجال بصري اصطناعي بأشكال هندسية. كم حلقة زرقاء ترى؟",
+        "Champ géométrique fictif. Combien d’anneaux bleus voyez-vous ?",
+        "Synthetic geometric field. How many blue rings do you see?",
+      ),
+    ) +
+    fieldView +
+    flex(...[2, 3, 4, 5, 6, 7].map((j) => btn("observe:" + j, String(j)))) +
+    (last
+      ? note(
+          b("E" + last.id + " · " + last.after.count) +
+            "  " +
+            (last.after.count === expected
+              ? lang("ملاحظة صحيحة", "Correct", "Correct")
+              : lang(
+                  "أعد النظر في الحلقات وحدها.",
+                  "Recompter les anneaux.",
+                  "Count the rings again.",
+                )),
+        )
+      : "")
+  );
 }
 function itemsView() {
   const w = words(),
+    nearbyItems = near.filter((t) => t.type === "item"),
     rows = near.map((t) =>
       rowButton(
         "interact:" + t.id,
@@ -489,6 +631,7 @@ function itemsView() {
       ),
     );
   return (
+    field(zone(where()), b("≤ " + reach + " m")) +
     (s.world.hand
       ? note(w.hand + " · " + hand() + " " + b(objects[s.world.hand][5]))
       : "") +
@@ -496,23 +639,40 @@ function itemsView() {
       ? list(...rows)
       : note(
           lang(
-            "اقترب من باب أو طاولة ثم أعد فتح القائمة.",
+            "لا توجد أهداف تفاعلية في متناولك. اقترب أكثر ثم اضغط Q.",
             "Rapprochez-vous d’une porte ou paillasse.",
             "Move closer to a door or bench.",
           ),
         )) +
-    h(lang("أماكن الأدوات", "Localiser", "Locate")) +
-    list(
-      ...Object.keys(objects).map((k) =>
-        rowButton(
-          "object:" + k,
-          local(objects[k]),
-          s.world.hand === k ? w.hand : locate(k),
-        ),
+    (nearbyItems.length
+      ? "<details><summary>" +
+        lang(
+          "بطاقات الأدوات القريبة",
+          "Fiches à proximité",
+          "Nearby item cards",
+        ) +
+        "</summary>" +
+        list(
+          ...nearbyItems.map((t) =>
+            rowButton("object:" + t.id, name(t), objects[t.id][5]),
+          ),
+        ) +
+        "</details>"
+      : "") +
+    flex(
+      btn(
+        "map",
+        kbd("M") +
+          " " +
+          lang(
+            "دليل الغرف والأدوات",
+            "Répertoire du laboratoire",
+            "Lab directory",
+          ),
+        "soft",
+        "map",
       ),
-    ) +
-    h(w.map) +
-    mapButtons()
+    )
   );
 }
 function objectView() {
@@ -563,7 +723,6 @@ function interact(t) {
   if (!t) return open("items");
   const { id, type } = t,
     w = s.world;
-  if (type === "locked") return post(words().locked, true);
   if (type === "door" || type === "locker") {
     if (
       w.open[id] &&
@@ -594,6 +753,7 @@ function interact(t) {
   if (type === "info") {
     item = id;
     record(s, "identify", id);
+    save();
     return open("info");
   }
   if (type === "ppe") return togglePPE();
@@ -804,15 +964,15 @@ function labView() {
     return (
       note(
         lang(
-          "العمل على السحاحة متاح عند طاولة المعايرة في قاعة CHM.",
-          "La burette est disponible à la paillasse CHM.",
-          "Use the burette at the CHM bench.",
+          "اختر نشاطك عند منضدة CHM-B01. تتاح معايرة الصلابة وتمارين التخفيف والمعايرة بنسبة 1∶1.",
+          "CHM-B01 propose le titrage TH, la dilution et le calcul de titrage 1∶1.",
+          "Use CHM-B01 for hardness, dilution and 1∶1 titration exercises.",
         ),
       ) +
       flex(
         btn(
           "station:CHM",
-          lang("الانتقال إلى السحاحة", "Aller à la burette", "Go to burette"),
+          lang("الانتقال إلى المنضدة", "Aller à la paillasse", "Go to bench"),
           "primary",
           "lab",
         ),
@@ -821,8 +981,12 @@ function labView() {
       h("TH–01") +
       guide()
     );
+  const switcher = tabs(local, method);
+  if (method !== "TH-01")
+    return switcher + practice(method, lang, practiceInputs, practiceResult);
   const tag = (v, t) => (v ? "✓ " + t : t);
   return (
+    switcher +
     `<div class="measure"><div class="row"><span>${b("EDTA · 0.01000 mol/L")}</span>${badge("B" + l.rig + " · 50 mL")}</div>
  <div class="row"><strong dir="ltr">${f.reading.toFixed(2)} mL</strong><span><i class="dot" style="background:${colors[c]}"></i>${cname[c]}</span></div>
  <div class="row"><small>${f.kind ? w[f.kind] + " · " + b(f.aliquot + " mL") : "TH–01"}</small><small>${f.mixed ? lang("التحريك يعمل", "Agitation active", "Stirring on") : lang("التحريك متوقف", "Agitation arrêtée", "Stirring off")}</small></div></div>` +
@@ -1180,6 +1344,7 @@ function journalView() {
           esc(
             JSON.stringify(
               {
+                pose: e.pose,
                 before: observed(e.before),
                 after: observed(e.after),
                 refs: e.refs,
@@ -1466,7 +1631,7 @@ function helpView() {
     ) +
     "<p>" +
     lang(
-      "اضغط Q قرب الخزانة والدرج لإظهار المحتويات بعد الفتح. يمكنك حمل أداة واحدة والانتقال بالخريطة دون إسقاطها.",
+      "تعرض Q الأجسام المتاحة في محيطك. استعمل M للبحث في كامل المخبر وL لاختيار نشاط المنضدة. يمكنك حمل أداة واحدة والانتقال بالخريطة دون إسقاطها.",
       "Utiliser Q près de l’armoire ouverte. Transport possible via le plan.",
       "Use Q near an open cabinet or drawer. Travel via the map while holding one item.",
     ) +
@@ -1479,9 +1644,9 @@ function helpView() {
     h("VIRTULAB 3D · " + version) +
     small(
       lang(
-        "الأجهزة التعريفية والمناطق الرمادية للمعاينة. الحساب متاح لمحطة TH فقط. لا اتصال خارجي.",
-        "Zones grises et appareils L1–L2 en aperçu. Calcul TH uniquement. Hors ligne.",
-        "Grey rooms and L1–L2 equipment are previews. Calculations only for TH. Offline.",
+        "الأجهزة التعريفية والمناطق الرمادية للمعاينة. تجمع منضدة CHM بين تحليل الصلابة وتمرينين حسابيين. لا اتصال خارجي.",
+        "Zones grises et appareils L1–L2 en aperçu. TH et deux exercices de calcul. Hors ligne.",
+        "Grey rooms and L1–L2 equipment are previews. Hardness and two calculation exercises. Offline.",
       ),
     )
   );
@@ -1517,6 +1682,21 @@ function diagnosticsView() {
   );
 }
 function open(which, keep = false) {
+  if (!keep && which === "items") {
+    near = g.nearby(s.world.pose);
+    record(
+      s,
+      "proximity",
+      "Q",
+      {},
+      {
+        range: reach,
+        visible: near.map((t) => ({ id: t.id, m: rounded(t.d, 2) })),
+        held: s.world.hand,
+      },
+    );
+    save();
+  }
   if (!keep && which === "guide") record(s, "help", "TH-01");
   pane = which;
   features.add(which);
@@ -1534,17 +1714,31 @@ function open(which, keep = false) {
       diagnostics: diagnosticsView,
       object: objectView,
       info: () =>
-        card(
-          badge(item) +
-            " " +
-            badge("L2") +
-            h(local(devInfo[item])) +
-            lang(
-              "تعريف بصري فقط. لا يصدر الجهاز قياسًا في هذه النسخة.",
-              "Présentation uniquement. Mesure non simulée.",
-              "Identification only. No measurement simulation.",
-            ),
-        ),
+        item.startsWith("MB-")
+          ? opticalView()
+          : item.startsWith("W-")
+            ? card(
+                badge(item) +
+                  h(local(devInfo[item])) +
+                  note(
+                    lang(
+                      "حاوية تعليمية في إدارة النفايات. لا توجد عملية تفريغ أو فرز مفعّلة هنا.",
+                      "Bac de démonstration. Tri non simulé.",
+                      "Display bin. Sorting is not simulated.",
+                    ),
+                  ),
+              )
+            : card(
+                badge(item) +
+                  " " +
+                  badge("L2") +
+                  h(local(devInfo[item])) +
+                  lang(
+                    "تعريف بصري فقط. لا يصدر الجهاز قياسًا في هذه النسخة.",
+                    "Présentation uniquement. Mesure non simulée.",
+                    "Identification only. No measurement simulation.",
+                  ),
+              ),
       last: () => reportView(s.decisions.at(-1)),
       guide: () =>
         card(guide()) +
@@ -1625,11 +1819,60 @@ function act(keyName) {
       return interact(focus);
     case "go":
       return jump(k);
+    case "observe":
+      if (
+        !/^MB-OPT[1-4]$/.test(item) ||
+        !near.some((t) => t.id === item) ||
+        where() !== "MB"
+      )
+        return;
+      record(
+        s,
+        "observation",
+        item,
+        {},
+        { count: Number(k), expected: [0, 4, 6, 3, 5][Number(item.at(-1))] },
+      );
+      save();
+      return open("info", true);
+    case "method":
+      if (!atBench() || !Object.hasOwn(methods, k)) return;
+      if (k !== method) {
+        record(s, "select", "CHM-B01", { method }, { method: k });
+        method = k;
+        practiceInputs = example(k);
+        practiceResult = null;
+        save();
+      }
+      return open("lab");
+    case "clearPractice":
+      practiceInputs = example(method);
+      practiceResult = null;
+      return open("lab");
+    case "calculate": {
+      if (!atBench() || method === "TH-01") return;
+      const fields = [0, 1, 2, 3].map((i) => $("v" + i));
+      if (!fields.every((el) => el.reportValidity())) return;
+      practiceInputs = fields.map((el) => el.valueAsNumber);
+      try {
+        practiceResult = exercise(s, method, practiceInputs);
+      } catch {
+        return post(
+          lang(
+            "راجع القيم الموجبة وترتيب الحجمين أو القراءتين.",
+            "Vérifier les valeurs positives et l’ordre des volumes.",
+            "Check positive values and increasing volumes or readings.",
+          ),
+          true,
+        );
+      }
+      save();
+      return open("lab", true);
+    }
     case "station":
+      if (k === "CHM") method = "TH-01";
       jump(k);
       return open(k === "CHM" ? "lab" : "intake");
-    case "locked":
-      return post(w.locked, true);
     case "object":
       item = k;
       return open("object");
@@ -1702,6 +1945,7 @@ function act(keyName) {
             esc(
               JSON.stringify(
                 {
+                  pose: e.pose,
                   before: observed(e.before),
                   after: observed(e.after),
                   refs: e.refs,
@@ -1760,6 +2004,7 @@ function act(keyName) {
     case "reset": {
       if (!$("seed").checkValidity() || $("seed").value === "")
         return post("0 – 99999", true);
+      method = "TH-01";
       s = newState($("case").value, +$("seed").value);
       lastLocation = where();
       stored = true;
@@ -1782,6 +2027,13 @@ $("veil").onclick = () => close();
 document.addEventListener("input", (e) => {
   const el = e.target,
     k = el.dataset.set;
+  if (/^v[0-3]$/.test(el.id) && $("calculation")) {
+    practiceInputs[Number(el.id[1])] = Number.isFinite(el.valueAsNumber)
+      ? el.valueAsNumber
+      : null;
+    practiceResult = null;
+    $("calculation").innerHTML = "";
+  }
   if (el.id === "filter")
     document
       .querySelectorAll(".roomlist button")
@@ -1818,8 +2070,7 @@ document.addEventListener("change", async (e) => {
     try {
       if (el.files[0].size > 12e6) throw Error("size");
       const j = restore(await el.files[0].text());
-      if (blocked(...j.world.pose.slice(0, 2), g.walls, j.world.open))
-        throw Error("blocked");
+      resolvePosition(j, true);
       if (
         !confirm(
           lang(
@@ -1830,6 +2081,7 @@ document.addEventListener("change", async (e) => {
         )
       )
         return;
+      method = "TH-01";
       s = j;
       stored = true;
       lastLocation = where();
@@ -2019,7 +2271,7 @@ function frame(time) {
   } else if (wasMoving) save();
   wasMoving = !!held.size;
   if (dirty) {
-    g.draw(p, cfg, pane === "lab" && atBench());
+    g.draw(p, cfg, pane === "lab" && atBench() && method === "TH-01");
     frameCount++;
     if (!pane) {
       near = g.nearby(p);
@@ -2048,8 +2300,7 @@ try {
   g = createScene(canvas, () => s);
   g.resize(cfg);
   g.draw(s.world.pose, cfg);
-  if (blocked(s.world.pose[0], s.world.pose[1], g.walls, s.world.open))
-    s.world.pose = [...stops.EXT];
+  resolvePosition(s);
   lastLocation = where();
   if (recovered) record(s, "resume", "local");
   menu();

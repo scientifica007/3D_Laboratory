@@ -369,13 +369,13 @@ test("reasonable transcription rounding permits release after repeated identity 
   assert(d.issued);
   assert.equal(d.transcription, true);
 });
-test("impossible recorded result, unauthorized access or malformed reference is rejected", () => {
+test("impossible recorded result, invalid door state or malformed reference is rejected", () => {
   let s = prep();
   run(s, 10);
   s.lab.results[0].result = 42;
   assert.throws(() => restore(JSON.stringify(s)));
   s = prep();
-  s.world.open["D-MB"] = true;
+  s.world.open["D-MB"] = 1;
   assert.throws(() => restore(JSON.stringify(s)));
   s = prep();
   s.events.at(-1).refs = [86];

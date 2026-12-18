@@ -823,3 +823,34 @@ summary {
     color: #142e40;
   }
 }
+
+.methods {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin: 0 0 13px;
+}
+.methods button {
+  flex: 1 1 auto;
+  padding: 7px 9px;
+  font-size: 14px;
+}
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+  gap: 10px;
+  margin: 12px 0 16px;
+}
+.fields label {
+  font-size: 13px;
+  color: #285068;
+  font-weight: 600;
+}
+.fields input {
+  margin-top: 5px;
+  width: 100%;
+  box-sizing: border-box;
+}
+#calculation {
+  margin-top: 10px;
+}

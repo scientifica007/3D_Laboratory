@@ -1,11 +1,95 @@
 {
-  "version": 1,
+  "version": 2,
   "units": "m",
-  "axes": "x east, z south, origin at centre",
+  "axes": "x east, z south, origin at centre of main building",
   "envelope": [
-    50,
+    60,
     40
   ],
+  "footprint": [
+    [
+      -25,
+      -20
+    ],
+    [
+      35,
+      -20
+    ],
+    [
+      35,
+      -11
+    ],
+    [
+      25,
+      -11
+    ],
+    [
+      25,
+      20
+    ],
+    [
+      -25,
+      20
+    ]
+  ],
+  "area": 2090,
+  "viewpoints": {
+    "BAL-S": [
+      12.85,
+      18.54,
+      0,
+      -0.24
+    ],
+    "STO-N": [
+      -10.5,
+      6.65,
+      3.141592653589793,
+      0.09
+    ],
+    "MB-ENTRY": [
+      22.75,
+      -8.95,
+      0,
+      0.005
+    ],
+    "MB-REG": [
+      24.22,
+      -16.75,
+      0,
+      -0.18
+    ],
+    "MB-REV": [
+      33.5,
+      -16.64,
+      0,
+      -0.18
+    ],
+    "MB-OPT1": [
+      28.3,
+      -15.45,
+      0,
+      -0.16
+    ],
+    "MB-OPT2": [
+      30.56,
+      -15.45,
+      0,
+      -0.16
+    ],
+    "MB-OPT3": [
+      28.3,
+      -15.45,
+      3.141592653589793,
+      -0.16
+    ],
+    "MB-OPT4": [
+      30.56,
+      -15.45,
+      3.141592653589793,
+      -0.16
+    ]
+  },
+  "reach": 3.42,
   "rooms": [
     {
       "id": "ADM",
@@ -19,6 +103,7 @@
         "Accueil",
         "Main lobby"
       ],
+      "doorX": 0,
       "x": 0,
       "z": 14.5,
       "area": 132,
@@ -43,6 +128,7 @@
         "Réception des échantillons",
         "Sample intake"
       ],
+      "doorX": 10.5,
       "x": 10.5,
       "z": 14.5,
       "area": 99,
@@ -67,13 +153,14 @@
         "Magasin",
         "Supplies"
       ],
+      "doorX": -10.5,
       "x": -10.5,
       "z": 14.5,
       "area": 99,
       "previewLevel": "L2",
       "arrival": [
         -10.5,
-        16.15,
+        15.33,
         0,
         -0.18
       ],
@@ -91,6 +178,7 @@
         "Formation",
         "Training"
       ],
+      "doorX": -20,
       "x": -20,
       "z": 14.5,
       "area": 110,
@@ -115,6 +203,7 @@
         "Qualité",
         "Quality office"
       ],
+      "doorX": 20,
       "x": 20,
       "z": 14.5,
       "area": 110,
@@ -139,6 +228,7 @@
         "Physico-chimie",
         "Physical chemistry"
       ],
+      "doorX": 8.25,
       "x": 8.25,
       "z": -1,
       "area": 138,
@@ -149,7 +239,7 @@
         -0.155,
         -0.144
       ],
-      "scope": "سحاحة افتراضية وضبط وتحليل وتقرير، أجهزة أخرى تعريفية"
+      "scope": "منضدة متعددة الأغراض، طلب صلابة وتمرينان حسابيان مستقلان"
     },
     {
       "id": "PRE",
@@ -163,6 +253,7 @@
         "Préparation",
         "Preparation"
       ],
+      "doorX": -8.25,
       "x": -8.25,
       "z": -1,
       "area": 138,
@@ -187,6 +278,7 @@
         "Laverie",
         "Glassware wash"
       ],
+      "doorX": -19.5,
       "x": -19.5,
       "z": 2,
       "area": 66,
@@ -211,6 +303,7 @@
         "Métrologie",
         "Metrology"
       ],
+      "doorX": -19.5,
       "x": -19.5,
       "z": -4,
       "area": 66,
@@ -235,6 +328,7 @@
         "Physique",
         "Physical testing"
       ],
+      "doorX": 19.5,
       "x": 19.5,
       "z": 2,
       "area": 66,
@@ -259,6 +353,7 @@
         "Instrumentation",
         "Instrumentation"
       ],
+      "doorX": 19.5,
       "x": 19.5,
       "z": -4,
       "area": 66,
@@ -283,6 +378,7 @@
         "Analyse sensorielle",
         "Sensory analysis"
       ],
+      "doorX": -20.5,
       "x": -20.5,
       "z": -15.5,
       "area": 81,
@@ -307,6 +403,7 @@
         "Informatique",
         "IT"
       ],
+      "doorX": -13.75,
       "x": -13.75,
       "z": -15.5,
       "area": 40.5,
@@ -331,6 +428,7 @@
         "Maintenance",
         "Maintenance"
       ],
+      "doorX": -9.25,
       "x": -9.25,
       "z": -15.5,
       "area": 40.5,
@@ -355,6 +453,7 @@
         "Services techniques",
         "Utilities"
       ],
+      "doorX": -4.75,
       "x": -4.75,
       "z": -15.5,
       "area": 40.5,
@@ -379,6 +478,7 @@
         "Stockage au froid",
         "Cold storage"
       ],
+      "doorX": 4.75,
       "x": 4.75,
       "z": -15.5,
       "area": 40.5,
@@ -403,6 +503,7 @@
         "Sécurité",
         "Safety"
       ],
+      "doorX": 9.25,
       "x": 9.25,
       "z": -15.5,
       "area": 40.5,
@@ -427,6 +528,7 @@
         "Environnement",
         "Environment"
       ],
+      "doorX": 13.75,
       "x": 13.75,
       "z": -15.5,
       "area": 40.5,
@@ -451,36 +553,43 @@
         "Déchets",
         "Waste"
       ],
+      "doorX": 18.25,
       "x": 18.25,
       "z": -15.5,
       "area": 40.5,
-      "previewLevel": "L1",
+      "previewLevel": "L2",
       "arrival": [
         18.25,
-        -14.1,
+        -16.5,
         0,
-        -0.14
+        -0.27
       ],
-      "scope": "حاويات عرض، رصيد السوائل محاسبي فقط"
+      "scope": "تعريف محلي بثلاث حاويات، رصيد السوائل محاسبي فقط"
     },
     {
       "id": "MB",
       "x1": 20.5,
       "z1": -20,
-      "x2": 25,
+      "x2": 35,
       "z2": -11,
       "side": "S",
       "name": [
-        "الأحياء الدقيقة · مقيّد",
-        "Microbiologie · fermé",
-        "Microbiology · closed"
+        "مخبر الأحياء الدقيقة",
+        "Microbiologie",
+        "Microbiology"
       ],
-      "x": 22.75,
+      "doorX": 22.75,
+      "x": 27.75,
       "z": -15.5,
-      "area": 40.5,
-      "previewLevel": "L0",
-      "arrival": null,
-      "scope": "حيز محجوز، يمنع الدخول ولا يوجد نشاط بيولوجي"
+      "area": 130.5,
+      "previewLevel": "L2",
+      "arrival": [
+        21.86,
+        -15.45,
+        -1.5707963267948966,
+        -0.06
+      ],
+      "scope": "تجول ومنضدتان وأربعة مجاهر تعليمية ومراجعة ملاحظات هندسية اصطناعية"
     }
   ],
   "routes": [
@@ -547,8 +656,12 @@
       "Clean supply",
       [
         [
+          -8.3,
+          14.8
+        ],
+        [
           -10.5,
-          14
+          14.8
         ],
         [
           -10.5,
@@ -749,14 +862,14 @@
       "n": 4
     },
     "STO": {
-      "x": -9.6,
+      "x": -8.3,
       "z": 13.35,
       "y": 0.94,
       "room": "STO",
       "n": 5
     },
     "shelf": {
-      "x": -11.76,
+      "x": -12.54,
       "z": 13.14,
       "y": 1.21,
       "room": "STO",
@@ -764,7 +877,7 @@
       "inside": "cabinet"
     },
     "tray": {
-      "x": -9.6,
+      "x": -8.3,
       "z": 13.4,
       "y": 0.693,
       "room": "STO",

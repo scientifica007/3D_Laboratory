@@ -5,7 +5,7 @@ import {
   slots,
   surfaces,
   objects,
-  lineOfSight,
+  proximity,
   roomAt,
 } from "./plan.mjs";
 import { color, total } from "./model.mjs";
@@ -348,7 +348,10 @@ export function createScene(canvas, state) {
         b.nor.push(n.x, n.y, n.z);
         if (paint) {
           const indoors =
-            Math.abs(u.x) < 25.05 && Math.abs(u.z) < 20.05 && u.y < 3.72;
+            (Math.abs(u.x) < 25.05 ||
+              (u.x >= 25 && u.x <= 35.05 && u.z <= -10.95)) &&
+            Math.abs(u.z) < 20.05 &&
+            u.y < 3.72;
           const ao = indoors
             ? (0.79 + Math.min(1, u.y / 1.6) * 0.24) *
               (n.y > 0.65
@@ -402,8 +405,28 @@ export function createScene(canvas, state) {
   fl.castShadow = false;
   box(0, 3.82, 0, 50.6, 0.34, 40.6, 0xe4eaed);
   box(0, 4.1, 0, 51, 0.23, 41, graph);
-  for (let x = -23; x < 25; x += 4)
-    for (let z = -18; z < 20; z += 4) {
+  const annexTiles = floorTex.clone();
+  annexTiles.repeat.set(10, 9);
+  const annex = entity(
+    new T.PlaneGeometry(10, 9),
+    30,
+    0,
+    -15.5,
+    1,
+    1,
+    1,
+    new T.MeshLambertMaterial({ map: annexTiles }),
+  );
+  annex.rotation.x = -pi / 2;
+  annex.castShadow = false;
+  box(30.3, 3.82, -15.5, 10, 0.34, 9.6, 0xe4eaed);
+  box(30.5, 4.1, -15.5, 10, 0.23, 10, graph);
+  for (let i = 26; i < 35; i += 2)
+    box(i, 3.646, -15.5, 0.013, 0.012, 9, 0xbac9cd);
+  for (let i = -19; i < -11; i += 2)
+    box(30, 3.644, i, 10, 0.01, 0.013, 0xbac9cd);
+  for (let x = -23; x < 35; x += 4)
+    for (let z = -18; z < (x >= 25 ? -11 : 20); z += 4) {
       box(x, 3.624, z, 1.7, 0.05, 0.55, steel);
       box(x, 3.591, z, 1.58, 0.023, 0.47, light);
       decal(radiance, x, 0.008, z, 5.8, 3.32, 0, true, true);
@@ -459,8 +482,7 @@ export function createScene(canvas, state) {
     const info = byId[id.split("-")[0]],
       w = width,
       code = "D-" + id;
-    const locked = id === "MB",
-      main = id === "ADM";
+    const main = id === "ADM";
     block(x, z, v ? 0.2 : w, v ? w : 0.2, true, code);
     group(
       x,
@@ -471,15 +493,7 @@ export function createScene(canvas, state) {
         for (let d of [-1, 1]) {
           box(d * (w / 2 - 0.033), 1.3, 0, 0.087, 2.62, 0.23, graph);
           box(d * (w / 2 + 0.14), 1.34, d * 0.114, 0.15, 0.27, 0.077, graph);
-          box(
-            d * (w / 2 + 0.14),
-            1.39,
-            d * 0.155,
-            0.09,
-            0.055,
-            0.012,
-            locked ? coral : lime,
-          );
+          box(d * (w / 2 + 0.14), 1.39, d * 0.155, 0.09, 0.055, 0.012, lime);
         }
         box(0, 2.57, 0, w, 0.15, 0.26, graph);
         for (let side of [1, -1])
@@ -497,7 +511,7 @@ export function createScene(canvas, state) {
                   ? "SERVICE"
                   : "EXIT   ↗",
             info ? info.name[1] : "SORTIE",
-            locked ? "#a73d2c" : info ? "#113b49" : "#067348",
+            info ? "#113b49" : "#067348",
             "#ffffff",
             side === 1 ? 0 : pi,
           );
@@ -531,7 +545,7 @@ export function createScene(canvas, state) {
         travel: side * (w / 2 - 0.02),
       });
     }
-    target(code, locked ? "locked" : "door", x, 1.35, z, w * 0.54, {
+    target(code, "door", x, 1.35, z, w * 0.54, {
       room: id,
     });
   }
@@ -549,9 +563,19 @@ export function createScene(canvas, state) {
     part(at, b);
   }
   span(20, -25, 25, [[0, "ADM", 3.3]], false, true, true);
-  span(-20, -25, 25, [[0, "N", 2.4]], false, true, true);
+  span(-20, -25, 35, [[0, "N", 2.4]], false, true, true);
   for (const x of [-25, 25])
-    span(x, -20, 20, [[7, x < 0 ? "W" : "E", 2.4]], true, true, true);
+    span(
+      x,
+      x > 0 ? -11 : -20,
+      20,
+      [[7, x < 0 ? "W" : "E", 2.4]],
+      true,
+      true,
+      true,
+    );
+  span(35, -20, -11, [], true, true, true);
+  span(-11, 25, 35, [], false, true, true);
   for (const x of [-15, 15]) span(x, 9, 20, [], true);
   for (const x of [-6, 6])
     span(x, 9, 20, [[14.5, x < 0 ? "STO" : "SMP", 2.2]], true, true);
@@ -611,7 +635,7 @@ export function createScene(canvas, state) {
       -11,
       a,
       c,
-      rear.map((r) => [r.x, r.id]),
+      rear.map((r) => [r.doorX, r.id]),
     );
     for (const r of rear)
       if (r.x1 !== -25 && r.x1 !== 2.5) span(r.x1, -20, -11, [], true);
@@ -620,6 +644,7 @@ export function createScene(canvas, state) {
 
   // Exterior. Long fins shade the facade, with a raised entrance portal.
   box(0, -0.15, 0, 280, 0.24, 280, 0x7ca56d);
+  box(32.5, -0.047, -15.5, 10, 0.072, 14, 0xb5bfc0);
   box(0, -0.047, 0, 55, 0.072, 45, 0xb5bfc0);
   box(0, -0.04, 29, 12, 0.073, 15, 0xcbd2cf);
   for (let i = -5; i <= 5; i++) box(i, 0.001, 29, 0.015, 0.004, 14, 0x9faead);
@@ -771,7 +796,8 @@ export function createScene(canvas, state) {
         [0x659445, 0x51854a, 0x90b546][k % 3],
       );
     for (let i = 0; i < 3; i++) plant(dir * (9 + 5 * i), 24, 1.42, true, 0.45);
-    for (let j = -4; j <= 4; j++) tree(dir * 36, j * 7, 1.1 + rnd() * 0.44);
+    for (let j = -4; j <= 4; j++)
+      tree(dir > 0 && j <= -1 ? 40.5 : dir * 36, j * 7, 1.1 + rnd() * 0.44);
     for (let j = -4; j <= 4; j++)
       tree(j * 8, dir * (dir === 1 ? 44 : 34), 1.05 + rnd() * 0.56);
     for (let i = 0; i < 3; i++) {
@@ -1270,10 +1296,20 @@ export function createScene(canvas, state) {
   fridge(13.8, 10.28);
   rack(7.57, 10.04, 1.8, 0, 1);
   seat(9.18, 12.46, pi);
-  plant(13.71, 18.65);
-  counter(13.81, 17.57, 1.51);
-  instrument(13.81, 17.55, 1);
-  target("BAL-S", "info", 13.81, 1.18, 17.55, 0.54);
+  // BAL-S has its own free approach on the south side, outside the sample desk path.
+  counter(12.85, 16.8, 1.9);
+  instrument(12.85, 16.8, 1);
+  target("BAL-S", "info", 12.85, 1.18, 16.8, 0.54);
+  sign(
+    12.85,
+    0.54,
+    17.32,
+    1.29,
+    0.28,
+    "ميزان الاستقبال",
+    "BAL–S    /    PESÉE",
+    "#14616b",
+  );
   box(10.5, 2.673, 11.7, 3.4, 0.478, 0.075, graph);
   sign(
     10.5,
@@ -1288,9 +1324,12 @@ export function createScene(canvas, state) {
   for (let a of [-1, 1])
     box(10.5 + 1.48 * a, 3.27, 11.7, 0.021, 0.882, 0.021, steel);
   // Storage: genuine internal cavities, movable panels and physical props.
-  for (let i = 0; i < 4; i++) rack(-13.72 + i * 2.12, 10.19, 1.93, 0, i % 3);
+  // Keep the central aisle open all the way from STO-N to the cross aisle.
+  for (const [i, x] of [-13.45, -7.55].entries()) rack(x, 10.19, 2.26, 0, i);
+  for (const x of [-11.49, -9.51]) box(x, 0.004, 11.9, 0.046, 0.006, 5.62, ci);
+
   for (let i = 0; i < 3; i++) rack(-13.46 + i * 2.93, 18.78, 2.23, pi, i % 3);
-  const cx = -11.76,
+  const cx = surfaces.shelf.x,
     cz = 13.02;
   block(cx, cz, 1.43, 0.83);
   box(cx, 1.146, cz - 0.389, 1.43, 2.293, 0.046, 0x859ca7);
@@ -1333,7 +1372,7 @@ export function createScene(canvas, state) {
     });
   }
   target("cabinet", "locker", cx, 1.49, 13.49, 0.9);
-  const tx = -9.6;
+  const tx = surfaces.STO.x;
   counter(tx, 13.15, 2.42, 1, 1, true);
   box(tx, 0.297, 13.15, 2.24, 0.524, 0.85, 0xc6d8d9);
   for (let x of [tx - 1.1, tx + 1.1])
@@ -1393,8 +1432,8 @@ export function createScene(canvas, state) {
     0.801,
     2.73,
     0.414,
-    "محطة معايرة الصلابة",
-    "CHM   /   TH–01   •   EDTA",
+    "منضدة تحاليل متعددة الأغراض",
+    "CHM   /   B01    •    PAILLASSE",
     "#106371",
   );
   box(8.25, 2.902, -1.46, 3.72, 0.53, 0.07, graph);
@@ -1481,7 +1520,7 @@ export function createScene(canvas, state) {
     0,
     true,
   );
-  target("TH-01", "lab", bx, 1.38, bz, 0.89);
+  target("CHM-B01", "lab", bx, 1.38, bz, 0.89);
   // PPE station and emergency fixtures
   function safety(x, z, angle = 0) {
     group(
@@ -1537,7 +1576,197 @@ export function createScene(canvas, state) {
       a,
     );
   }
-  // Other wings: walkable previews only.
+  // Optical teaching model. Each station uses local coordinates and faces its own aisle.
+  function microscope(x, z, angle) {
+    group(
+      x,
+      0.94,
+      z,
+      () => {
+        box(0, 0.032, 0, 0.38, 0.061, 0.446, white);
+        box(0, 0.069, 0, 0.34, 0.021, 0.398, teal);
+        line([0, 0.089, -0.139], [0, 0.491, -0.175], 0.066, white);
+        line([0, 0.49, -0.175], [0, 0.53, 0.03], 0.062, white);
+        box(0, 0.25, 0.017, 0.37, 0.035, 0.257, graph);
+        box(0, 0.272, 0.025, 0.177, 0.007, 0.069, sea);
+        cyl(0, 0.171, 0.031, 0.058, 0.089, steel);
+        cyl(0, 0.458, 0.026, 0.091, 0.053, graph, 0.064);
+        for (let k = -1; k <= 1; k++) {
+          line(
+            [k * 0.045, 0.446, 0.03],
+            [k * 0.09, 0.345 + Math.abs(k) * 0.045, 0.03],
+            0.022,
+            steel,
+          );
+          cyl(
+            k * 0.09,
+            0.34 + Math.abs(k) * 0.045,
+            0.03,
+            0.019,
+            0.027,
+            [blue, teal, coral][k + 1],
+          );
+        }
+        for (let k of [-1, 1]) {
+          cyl(k * 0.089, 0.23, -0.125, 0.056, 0.075, graph).rotation.z = pi / 2;
+          cyl(k * 0.134, 0.23, -0.125, 0.033, 0.038, steel).rotation.z = pi / 2;
+          line(
+            [k * 0.031, 0.546, 0.026],
+            [k * 0.042, 0.623, 0.113],
+            0.037,
+            white,
+          );
+          line(
+            [k * 0.042, 0.623, 0.113],
+            [k * 0.047, 0.678, 0.18],
+            0.029,
+            graph,
+          );
+        }
+      },
+      angle,
+    );
+  }
+  function microbiology() {
+    // The old entry bay opens onto a clear central aisle and two teaching islands.
+    sink(21.8, -18.86);
+    counter(24.22, -18.85, 2.29, 0.94);
+    computer(24.22, -18.88, 0, "MB   /   01", "REGISTRE");
+    target("MB-REG", "info", 24.22, 1.27, -18.86, 0.58);
+    sign(
+      24.22,
+      0.49,
+      -18.363,
+      1.68,
+      0.32,
+      "سجل الملاحظات",
+      "MB   /   01",
+      "#11646a",
+    );
+    panel(25.67, -18.59, 2.82, true, true);
+    panel(25.67, -12.31, 2.62, true, true);
+    for (const k of [-1, 1]) {
+      const z = k === -1 ? -17.75 : -13.15,
+        f = -k,
+        a = k === -1 ? 0 : pi;
+      counter(29.43, z, 4.47, 1.13, f, true);
+      for (const i of [-1, 1]) {
+        const xx = 29.43 + i * 1.13;
+        microscope(xx, z, a);
+        target(
+          "MB-OPT" + (k === -1 ? (i === -1 ? "1" : "2") : i === -1 ? "3" : "4"),
+          "info",
+          xx,
+          1.27,
+          z,
+          0.36,
+        );
+        computer(
+          xx + 0.62 * f,
+          z - 0.036 * f,
+          a,
+          "MB  /  " + (k < 0 ? "A" : "B") + (i < 0 ? "1" : "2"),
+          "IMAGERIE",
+        );
+        seat(xx, z + f * 0.97, a);
+      }
+      for (const xx of [27.48, 31.38])
+        box(xx, 1.051, z - k * 0.24, 0.127, 0.218, 0.15, teal);
+      sign(
+        29.43,
+        0.68,
+        z + f * 0.568,
+        1.38,
+        0.25,
+        k < 0 ? "الملاحظة" : "المقارنة",
+        k < 0 ? "MB   /   A" : "MB   /   B",
+        "#146475",
+        "#ffffff",
+        a,
+      );
+      box(29.43, 0.68, z + f * 0.547, 1.4, 0.264, 0.03, graph);
+    }
+    // A wall display and furniture for group review. No simulated live specimens.
+    counter(33.45, -18.96, 2.22, 0.91);
+    computer(33.5, -18.97, 0, "MB   /   C", "REVUE");
+    target("MB-REV", "info", 33.5, 1.24, -18.97, 0.51);
+    counter(33.5, -11.96, 2.2, 0.92, -1);
+    for (let j = 0; j < 4; j++) {
+      box(
+        32.84 + j * 0.423,
+        1.04,
+        -11.94,
+        0.34,
+        0.177,
+        0.47,
+        j % 2 ? white : teal,
+      );
+      box(32.84 + j * 0.423, 1.14, -11.94, 0.363, 0.032, 0.49, graph);
+    }
+    box(34.84, 1.95, -15.51, 0.113, 1.62, 2.84, graph);
+    const opticalChart = texture("MB-display", 896, 512, (c, w, h) => {
+      c.fillStyle = "#12394b";
+      c.fillRect(0, 0, w, h);
+      c.font = "bold 40px Arial";
+      c.fillStyle = "#8debd7";
+      c.fillText("MB   /   03", 40, 69);
+      c.textAlign = "right";
+      c.fillStyle = "white";
+      c.fillText("مقارنة المجالات البصرية", w - 40, 69);
+      for (let n = 0; n < 2; n++) {
+        const x = 233 + n * 430,
+          y = 264;
+        c.fillStyle = "#e0f3f2";
+        c.beginPath();
+        c.arc(x, y, 153, 0, 2 * pi);
+        c.fill();
+        c.strokeStyle = "#4e9aba";
+        c.lineWidth = 8;
+        for (let j = 0; j < 9; j++) {
+          let u = x + Math.cos(j * 2.41) * Math.sqrt(j) * 39,
+            v = y + Math.sin(j * 2.41) * Math.sqrt(j) * 39;
+          if ((j + n) % 3 === 0) {
+            c.fillStyle = "#c96732";
+            c.fillRect(u - 8, v - 8, 16, 16);
+          } else {
+            c.beginPath();
+            c.arc(u, v, 13, 0, pi * 2);
+            c.stroke();
+          }
+        }
+        c.textAlign = "center";
+        c.fillStyle = "#8debd7";
+        c.font = "bold 29px Arial";
+        c.fillText("SYNTHETIC   /   " + (n ? "B" : "A"), x, 474);
+      }
+    });
+    decal(opticalChart, 34.773, 1.95, -15.51, 2.74, 1.53, -pi / 2);
+    for (const [xx, txt, sub] of [
+      [25.67, "مخبر الأحياء الدقيقة", "MB    /    MICROBIOLOGIE"],
+      [32.51, "مراجعة الملاحظات", "MB    /    SYNTHÈSE"],
+    ]) {
+      box(xx, 2.84, -15.48, 0.078, 0.505, 2.82, graph);
+      for (const side of [1, -1])
+        sign(
+          xx + side * 0.047,
+          2.84,
+          -15.48,
+          2.79,
+          0.479,
+          txt,
+          sub,
+          "#165965",
+          "#ffffff",
+          (side * pi) / 2,
+        );
+      for (const side of [-1, 1])
+        box(xx, 3.36, -15.48 + side * 1.16, 0.022, 0.55, 0.022, steel);
+    }
+    for (let k of [-1, 1])
+      box(29.36, 0.006, -15.45 + k * 0.99, 8.4, 0.009, 0.046, teal);
+  }
+  // Other wings include walkable previews.
+
   for (const r of rooms.filter(
     (r) => !["SMP", "STO", "ADM", "CHM"].includes(r.id),
   )) {
@@ -1599,6 +1828,7 @@ export function createScene(canvas, state) {
       case "SAF":
         break;
       case "MB":
+        microbiology();
         break;
       case "WST":
         for (let k = -1; k <= 1; k++) {
@@ -1606,6 +1836,7 @@ export function createScene(canvas, state) {
           block(X, z, 0.72, 0.65);
           box(X, 0.5, z, 0.67, 1, 0.6, grey);
           box(X, 1.032, z, 0.717, 0.077, 0.67, [blue, teal, coral][k + 1]);
+          target("W-0" + (k + 2), "info", X, 0.84, z + 0.29, 0.4);
           sign(X, 0.646, z + 0.31, 0.49, 0.23, "W–0" + (k + 2));
         }
         break;
@@ -1725,25 +1956,12 @@ export function createScene(canvas, state) {
     }
   }
   function nearby(p) {
-    let out = [];
+    const out = [],
+      zone = roomAt(...p);
     for (const t of targets) {
-      if (t.disabled) continue;
-      let d = Math.hypot(t.x - p[0], t.z - p[1]);
-      if (
-        d > 3.42 ||
-        !lineOfSight(p, t.x, t.z, walls, state().world.open, t.id)
-      )
-        continue;
-      if (
-        (t.type === "item" || t.type === "surface") &&
-        roomAt(t.x, t.z) !== roomAt(...p)
-      )
-        continue;
-      const q = vec(
-        t.x,
-        t.type === "door" || t.type === "locked" ? 1.62 : t.y,
-        t.z,
-      ).project(camera);
+      const d = proximity(p, t, walls, state().world.open, zone);
+      if (d === null) continue;
+      const q = vec(t.x, t.type === "door" ? 1.62 : t.y, t.z).project(camera);
       out.push({ ...t, d, sx: q.x, sy: q.y, front: q.z < 1 && q.z > 0 });
     }
     return out.sort((a, b) => a.d - b.d);

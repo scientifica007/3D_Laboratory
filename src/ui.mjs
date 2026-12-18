@@ -56,21 +56,20 @@ export function planSvg(pose, lang = 0, layers = [], active = true) {
   const [x, z, yaw] = pose;
   const X = (x) => x * 10 + 310,
     Y = (z) => z * 10 + 235;
-  let svg = `<svg class="plan" viewBox="0 0 620 545" xmlns="http://www.w3.org/2000/svg">
- <rect width="620" height="545" fill="#deeee7" rx="12"/><path d="M40 21h540v428H40z M273 442h74v103h-74z" fill="#c4d4d0"/>
- <rect x="60" y="35" width="500" height="400" rx="3" fill="#f7f9fb" stroke="#365965" stroke-width="3"/>
- <g font-family="sans-serif" font-weight="bold" font-size="12" text-anchor="middle"><text x="310" y="15" fill="#365965">50 m   /   N ↑</text>
+  let svg = `<svg class="plan" viewBox="0 0 704 545" xmlns="http://www.w3.org/2000/svg">
+ <rect width="704" height="545" fill="#deeee7" rx="12"/><path d="M40 21H678V142H580V449H40z M273 442h74v103h-74z" fill="#c4d4d0"/>
+ <path d="M60 35H660V125H560V435H60Z" fill="#f7f9fb" stroke="#365965" stroke-width="3"/>
+ <g font-family="sans-serif" font-weight="bold" font-size="12" text-anchor="middle"><text x="310" y="15" fill="#365965">50 m   /   N ↑</text><text x="610" y="15" fill="#365965">+ 10 m</text>
  <text x="28" y="243" transform="rotate(-90 28 243)" fill="#365965">40 m</text>`;
   for (const r of rooms) {
-    const key = ["SMP", "STO", "CHM", "PRE", "ADM"].includes(r.id),
-      locked = r.id === "MB";
+    const key = ["SMP", "STO", "CHM", "PRE", "ADM", "MB", "WST"].includes(r.id);
     const side = r.side,
-      dx = side === "W" ? r.x1 : side === "E" ? r.x2 : r.x,
+      dx = side === "W" ? r.x1 : side === "E" ? r.x2 : r.doorX,
       dz = side === "N" ? r.z1 : side === "S" ? r.z2 : r.z;
     const a = ["N", "S"].includes(side);
-    svg += `<g ${active ? 'data-act="' + (locked ? "locked" : "go:" + r.id) + '" tabindex="0" role="button" aria-label="' + r.name[lang] + '"' : ""}><title>${r.name[lang]}</title><rect x="${X(r.x1) + 1}" y="${Y(r.z1) + 1}" width="${(r.x2 - r.x1) * 10 - 2}" height="${(r.z2 - r.z1) * 10 - 2}" rx="2" fill="${locked ? "#eed9cb" : key ? "#b8e6dc" : "#d6e2ea"}" stroke="#7697a1"/>
+    svg += `<g ${active ? 'data-act="' + ("go:" + r.id) + '" tabindex="0" role="button" aria-label="' + r.name[lang] + '"' : ""}><title>${r.name[lang]}</title><rect x="${X(r.x1) + 1}" y="${Y(r.z1) + 1}" width="${(r.x2 - r.x1) * 10 - 2}" height="${(r.z2 - r.z1) * 10 - 2}" rx="2" fill="${key ? "#b8e6dc" : "#d6e2ea"}" stroke="#7697a1"/>
   <text x="${X(r.x)}" y="${Y(r.z) + 4}" font-size="${key ? 15 : 12}" fill="#133c49">${r.id}</text>
-  <path d="M${X(dx) - (a ? 8 : 0)} ${Y(dz) - (a ? 0 : 8)} ${a ? "h16" : "v16"}" stroke="${locked ? "#ce6337" : "#137869"}" stroke-width="4"/></g>`;
+  <path d="M${X(dx) - (a ? 8 : 0)} ${Y(dz) - (a ? 0 : 8)} ${a ? "h16" : "v16"}" stroke="${"#137869"}" stroke-width="4"/></g>`;
   }
   svg +=
     '<g stroke="#137869" stroke-width="4"><path d="M52 305h16 M552 305h16 M302 35h16 M157 325h16 M407 325h16 M285 227v16 M335 227v16 M384.5 165h16"/></g>';
@@ -81,8 +80,8 @@ export function planSvg(pose, lang = 0, layers = [], active = true) {
     svg += `<circle cx="${X(u)}" cy="${Y(v)}" r="5" fill="${c}" pointer-events="none"/>`;
   }
   if (active)
-    svg += `<g transform="translate(${X(Math.max(-29, Math.min(29, x)))} ${Y(Math.max(-22, Math.min(29, z)))}) rotate(${(-yaw * 180) / Math.PI})" pointer-events="none"><circle r="11" fill="#073d52" stroke="white" stroke-width="2"/><path d="M0 -8L6 6 0 3 -6 6Z" fill="#65fad0"/></g>`;
-  svg += `<text x="219" y="470" fill="#365965">ENTRÉE ↑</text><text x="430" y="521" fill="#365965">VIRTULAB 3D  /  01</text></g></svg>`;
+    svg += `<g transform="translate(${X(Math.max(-29, Math.min(38, x)))} ${Y(Math.max(-22, Math.min(29, z)))}) rotate(${(-yaw * 180) / Math.PI})" pointer-events="none"><circle r="11" fill="#073d52" stroke="white" stroke-width="2"/><path d="M0 -8L6 6 0 3 -6 6Z" fill="#65fad0"/></g>`;
+  svg += `<text x="219" y="470" fill="#365965">ENTRÉE ↑</text><text x="430" y="521" fill="#365965">VIRTULAB 3D  /  02</text></g></svg>`;
   return svg;
 }
 export const rules = {

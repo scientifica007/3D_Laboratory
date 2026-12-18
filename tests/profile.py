@@ -30,12 +30,12 @@ with sync_playwright() as pw:
         (out/(k+'-motion.json')).write_text(json.dumps(bench,indent=2)+'\n')
         if k=='firefox':
             ids=pg.evaluate("""()=>{const p=document.querySelector('#bar [data-act=map]');p.click();let ids=[...document.querySelectorAll('#plan g[data-act^="go:"]')].map(x=>x.dataset.act);return ids}""")
-            assert len(ids)==19
+            assert len(ids)==20
             for i,kid in enumerate(ids):
                 if i>0:pg.keyboard.press('m')
                 click(kid)
                 assert kid.split(':')[1] in pg.inner_text('#location')
-            print("tested 19 room arrivals",flush=True)
+            print("tested 20 room arrivals",flush=True)
             tab=br.new_page(viewport={"width":1240,"height":948})
             tab.set_content('<!doctype html><meta charset="utf-8"><style>body{margin:0}</style>'+(base/'docs/LABORATORY_LAYOUT.svg').read_text())
             tab.screenshot(path=str(out/'layout-check.png'))

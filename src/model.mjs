@@ -6,7 +6,7 @@ import {
   objects,
   surfaces,
 } from "./plan.mjs";
-export const version = "0.1.0",
+export const version = "0.2.0",
   schema = 1;
 export const rounded = (n, d = 4) => Number(n.toFixed(d));
 export const initial = {
@@ -107,6 +107,7 @@ export function record(
       time: now,
       actor,
       location: roomAt(...s.world.pose),
+      pose: s.world.pose.map((n) => rounded(n, 3)),
       type,
       target,
       before: structuredClone(before),
@@ -495,7 +496,9 @@ export function professional(s) {
 }
 export function restore(raw) {
   const s = JSON.parse(raw);
-  if (s.schema !== schema || s.version !== version) throw Error("schema");
+  const legacy = s.version === "0.1.0";
+  if (s.schema !== schema || (!legacy && s.version !== version))
+    throw Error("schema");
   const w = s.world;
   const invalid = () => {
     throw Error("invalid");
@@ -521,7 +524,8 @@ export function restore(raw) {
     !["pending", "hold", "accept", "reject"].includes(s.intake) ||
     !Number.isFinite(Date.parse(s.started)) ||
     ![1, 2].includes(s.lab.rig) ||
-    w.open["D-MB"] ||
+    (legacy && w.open["D-MB"]) ||
+    Array.isArray(w.open) ||
     Object.values(w.open).some((v) => typeof v !== "boolean") ||
     typeof w.ppe !== "boolean" ||
     typeof w.night !== "boolean"
@@ -558,6 +562,10 @@ export function restore(raw) {
     !s.events.every(
       (e) =>
         typeof e.type === "string" &&
+        (e.pose === undefined ||
+          (Array.isArray(e.pose) &&
+            e.pose.length === 4 &&
+            e.pose.every(Number.isFinite))) &&
         e.before != null &&
         e.after != null &&
         Array.isArray(e.refs) &&
@@ -614,5 +622,9 @@ export function restore(raw) {
     base.sampleId !== s.sampleId
   )
     throw Error("invalid");
+  if (legacy) {
+    s.version = version;
+    record(s, "upgrade", "layout", { version: "0.1.0" }, { version }, "system");
+  }
   return s;
 }
