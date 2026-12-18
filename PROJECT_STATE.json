@@ -1,0 +1,128 @@
+{
+  "project": "VIRTULAB 3D",
+  "title": "Virtual Analytical Laboratory",
+  "version": "0.1.0",
+  "date": "2026-12-18",
+  "priorVersions": [],
+  "schema": 1,
+  "repository": {
+    "url": "https://github.com/scientifica007/3D_Laboratory",
+    "branch": "dev/virtulab-v0.1.0",
+    "mainAtStart": "e3926f8e900576872cc62349cf0eb1cafbb7cdc5",
+    "runtimeCommit": "5976a16c159f35d0f5ad20c423bf61aafa3ecd2f",
+    "merged": false,
+    "sitePublishedByRelease": false
+  },
+  "runtime": {
+    "entry": "index.html",
+    "offline": true,
+    "sha256": "4c1bbfee33f5b477f42e28a50b3d96cbd57171f4dc6e948608570c713a86acdd",
+    "requires": "WebGL 2",
+    "languages": [
+      "ar",
+      "fr",
+      "en"
+    ],
+    "externalRequestsRequired": false,
+    "automaticUpload": false,
+    "music": false,
+    "target": "HP EliteBook 840 G9, Ubuntu 26.04.1, 16 GiB, Firefox",
+    "testedOnTarget": false
+  },
+  "brief": {
+    "version": "1.0",
+    "privatePathInRelease": "private/MASTER_PROJECT_PROMPT-V1.0.txt",
+    "sha256": "51a8853bdfe8a674cf38aec69725c835725378de780ed778376f4a46b561667a"
+  },
+  "modules": {
+    "plan": "zones, movement and collision",
+    "render": "Three.js and targets",
+    "model": "sample, evidence, TH, rule review, persistence checks",
+    "app": "input, views and diagnostics",
+    "ui": "map, controls, localised judgements"
+  },
+  "readiness": {
+    "world": "walkable prototype",
+    "rooms": {
+      "defined": 20,
+      "arrivalPointsInRooms": 19,
+      "restricted": [
+        "MB"
+      ]
+    },
+    "inventory": "7 portable items, 6 accounting pools",
+    "lab": "TH-01 L3, simulated school limits only",
+    "scenario": [
+      "T01",
+      "T02",
+      "T03",
+      "T05",
+      "blind"
+    ],
+    "actionsProduce": [
+      "T04",
+      "T07",
+      "T08",
+      "T09",
+      "T10"
+    ],
+    "ai": [
+      "AI-0 local rules",
+      "AI-1 user-controlled export"
+    ],
+    "persistence": "one session and JSON backup, same schema only",
+    "QMS": "future",
+    "accreditation": "future",
+    "LIMS": "partial, one order",
+    "otherMethods": "preview or planned"
+  },
+  "tests": {
+    "unit": {
+      "passed": 38,
+      "failed": 0,
+      "log": "evidence/unit-tests.txt"
+    },
+    "targetMachine": false,
+    "performanceGoalMetInTest": false,
+    "firefox": {
+      "version": "153.0",
+      "passed": 40,
+      "errors": [],
+      "offline": true,
+      "benchFPS": {
+        "balanced": 18.25,
+        "low": 37.65
+      },
+      "log": "evidence/firefox.json"
+    },
+    "chromium": {
+      "version": "141.0.7390.0",
+      "passed": 40,
+      "errors": [],
+      "offline": true,
+      "benchFPS": {
+        "balanced": 4.96,
+        "low": 7.63
+      },
+      "log": "evidence/chromium.json"
+    }
+  },
+  "decisions": "docs/DECISION_LOG.md",
+  "references": "docs/REFERENCES.md",
+  "issues": "docs/KNOWN_ISSUES.md",
+  "handoff": "HANDOVER.md",
+  "roadmap": "ROADMAP.md",
+  "pending": [
+    "User device observations",
+    "Scientific procedure and performance validation",
+    "Uncertainty, volumetric readings and QC extension",
+    "T06 and LATS",
+    "Independent risk review for future wings"
+  ],
+  "priorities": [
+    "Check real hardware diagnostics",
+    "Improve motion rendering",
+    "Manual burette readings and separate error attribution",
+    "Keep evidence and regression tests"
+  ]
+}
