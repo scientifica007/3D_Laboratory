@@ -1,19 +1,24 @@
 {
   "project": "VIRTULAB 3D",
   "title": "Virtual Analytical Laboratory",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "date": "2026-12-18",
   "priorVersions": [
     {
       "version": "0.1.0",
       "branch": "dev/virtulab-v0.1.0",
       "commit": "e9ba308b86d72396decdfacc3e50a344253f2464"
+    },
+    {
+      "version": "0.2.0",
+      "branch": "dev/virtulab-v0.2.0",
+      "commit": "05e316034255213660708e7aa82a6f6a4209b8e7"
     }
   ],
   "schema": 1,
   "repository": {
     "url": "https://github.com/scientifica007/3D_Laboratory",
-    "branch": "dev/virtulab-v0.2.0",
+    "branch": "dev/virtulab-v0.3.0",
     "mainAtStart": "e3926f8e900576872cc62349cf0eb1cafbb7cdc5",
     "merged": false,
     "sitePublishedByRelease": false
@@ -21,7 +26,7 @@
   "runtime": {
     "entry": "index.html",
     "offline": true,
-    "sha256": "42545856a8a4ee859833d26da85286e8148655b68be3e2c983e87103a38cd348",
+    "sha256": "e724c76d917247a0b6de251d1270a0deb7a93892986ec4c558cb56e1a00fa0a5",
     "requires": "WebGL 2",
     "languages": [
       "ar",
@@ -45,7 +50,9 @@
     "model": "sample, evidence, TH, rule review, persistence checks",
     "app": "input, views and diagnostics",
     "ui": "map, controls, localised judgements",
-    "bench": "CHM-B01: TH-01 plus independent DIL-01 and VOL-01 arithmetic practice"
+    "bench": "CHM-B01: TH-01 plus independent DIL-01 and VOL-01 arithmetic practice",
+    "audit": "Bounded interaction details, activity validation, sequence merging, summaries and decision-time evidence",
+    "replay": "Offline, read-only, filtered timeline with positions and colour transitions"
   },
   "readiness": {
     "world": "walkable prototype",
@@ -79,16 +86,18 @@
       "AI-0 local rules",
       "AI-1 user-controlled export"
     ],
-    "persistence": "one local session. Full backup v0.1.0 and v0.2.0, schema 1",
+    "persistence": "One local session. Full backup v0.1.0, v0.2.0 and v0.3.0, schema 1",
     "QMS": "future",
     "accreditation": "future",
     "LIMS": "partial, one order",
     "otherMethods": "DIL-01 and VOL-01: computational exercises only",
-    "proximity": "3.42 m, local area and line of sight, two-sided door control"
+    "proximity": "3.42 m, local area and line of sight, two-sided door control",
+    "review": "Read-only activity or backup. No 3D reconstruction or intent inference",
+    "dispense": "Single or held 0.05 mL steps. No automatic stop on colour change"
   },
   "tests": {
     "unit": {
-      "passed": 49,
+      "passed": 58,
       "failed": 0,
       "log": "evidence/unit-tests.txt"
     },
@@ -96,25 +105,27 @@
     "performanceGoalMetInTest": false,
     "firefox": {
       "version": "153.0",
-      "passed": 53,
+      "passed": 67,
       "errors": [],
       "offline": true,
       "benchFPS": {
-        "balanced": 19.34,
-        "low": 34.05
+        "balanced": 20.82,
+        "low": 35.05
       },
-      "log": "evidence/firefox.json"
+      "log": "evidence/firefox.json",
+      "externalRequests": 0
     },
     "chromium": {
       "version": "141.0.7390.0",
-      "passed": 53,
+      "passed": 67,
       "errors": [],
       "offline": true,
       "benchFPS": {
-        "balanced": 3.79,
-        "low": 6.84
+        "balanced": 4.49,
+        "low": 7.78
       },
-      "log": "evidence/chromium.json"
+      "log": "evidence/chromium.json",
+      "externalRequests": 0
     },
     "walkableRoomArrivals": 20
   },
@@ -124,7 +135,7 @@
   "handoff": "HANDOVER.md",
   "roadmap": "ROADMAP.md",
   "pending": [
-    "Independent device measurements and second field review after spatial fixes",
+    "Field review of v0.3.0 diagnostics, interaction traces and confidence labels",
     "Scientific procedure and performance validation",
     "Uncertainty, volumetric readings and QC extension",
     "T06 and LATS",
@@ -164,5 +175,18 @@
     ],
     "projectLicense": null,
     "licenseProposalOnly": "Apache-2.0"
+  },
+  "recording": {
+    "events": "Retained in session with sequential evidence IDs",
+    "traceLimit": 2400,
+    "renderWindows": 100,
+    "readerEventLimit": 50000,
+    "readBytesLimit": 12000000,
+    "interactions": "Selected attempts, interface and sampled virtual motion",
+    "capturesFreeTyping": false,
+    "submittedDecisionMemoIncluded": true,
+    "automaticTraining": false,
+    "automaticUpload": false,
+    "details": "docs/DATA_SCHEMA.md"
   }
 }

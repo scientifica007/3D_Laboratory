@@ -1,3 +1,4 @@
+import { summarize, traceOK } from "./audit.mjs";
 import {
   initialObjects,
   roomAt,
@@ -6,7 +7,7 @@ import {
   objects,
   surfaces,
 } from "./plan.mjs";
-export const version = "0.2.0",
+export const version = "0.3.0",
   schema = 1;
 export const rounded = (n, d = 4) => Number(n.toFixed(d));
 export const initial = {
@@ -194,7 +195,24 @@ function take(stock, key, amount) {
     throw Error("stock");
   stock[key] = rounded(stock[key] - amount, 6);
 }
-export function operate(s, action, arg) {
+export function denied(s, action, reason, params = {}) {
+  const f = s.lab.flask;
+  return record(
+    s,
+    "denied",
+    action,
+    {
+      kind: f.kind,
+      reading: f.reading,
+      hand: s.world.hand,
+      ppe: s.world.ppe,
+      ...params,
+    },
+    { applied: false, reason },
+    "system",
+  );
+}
+export function operate(s, action, arg, input = "single") {
   const l = s.lab,
     f = l.flask,
     stock = l.stock;
@@ -308,6 +326,7 @@ export function operate(s, action, arg) {
       ppe: s.world.ppe,
       colour: color(s),
       amount: arg ?? null,
+      ...(action === "dose" ? { input } : {}),
     },
     "learner",
     f.history.length ? [f.history.at(-1)] : [],
@@ -394,6 +413,20 @@ export function review(s) {
     add("unregistered", "stop", ids);
   const qcFirst = qPass && samples.every((m) => m.id > qc.id);
   if (samples.length && !qcFirst) add("missingQC", "stop", [qc?.id, ...ids]);
+  const interrupted = ev
+    .filter(
+      (e) =>
+        e.type === "empty" &&
+        e.before.flask?.kind === "control" &&
+        !e.before.flask.recorded &&
+        e.id >
+          (qc?.id || ev.filter((v) => v.type === "replace").at(-1)?.id || 0),
+    )
+    .at(-1);
+  if (interrupted)
+    add("unfinishedQC", "warn", [interrupted.refs[0], interrupted.id]);
+  if (samples.length === 1) add("oneSample", "stop", ids);
+  if (qPass && samples.length === 0) add("noPair", "stop", [qc.id]);
   const valid = !!(
     identity &&
     qcFirst &&
@@ -492,11 +525,14 @@ export function professional(s) {
     sampleId: s.sampleId,
     events: s.events,
     decisions: s.decisions,
+    exportedAt: new Date().toISOString(),
+    trace: s.trace ?? { rows: [], dropped: 0 },
+    summary: summarize(s.events),
   };
 }
 export function restore(raw) {
   const s = JSON.parse(raw);
-  const legacy = s.version === "0.1.0";
+  const legacy = ["0.1.0", "0.2.0"].includes(s.version);
   if (s.schema !== schema || (!legacy && s.version !== version))
     throw Error("schema");
   const w = s.world;
@@ -524,7 +560,7 @@ export function restore(raw) {
     !["pending", "hold", "accept", "reject"].includes(s.intake) ||
     !Number.isFinite(Date.parse(s.started)) ||
     ![1, 2].includes(s.lab.rig) ||
-    (legacy && w.open["D-MB"]) ||
+    (s.version === "0.1.0" && w.open["D-MB"]) ||
     Array.isArray(w.open) ||
     Object.values(w.open).some((v) => typeof v !== "boolean") ||
     typeof w.ppe !== "boolean" ||
@@ -536,6 +572,7 @@ export function restore(raw) {
     !Array.isArray(s.decisions) ||
     !Array.isArray(s.lab.results) ||
     !s.events.length ||
+    !traceOK(s.trace, s.events.length) ||
     s.events.some((e, i) => e.id !== i + 1 || e.session !== s.session) ||
     !conserved(s) ||
     !Object.keys(initial).every(
@@ -623,8 +660,9 @@ export function restore(raw) {
   )
     throw Error("invalid");
   if (legacy) {
+    const old = s.version;
     s.version = version;
-    record(s, "upgrade", "layout", { version: "0.1.0" }, { version }, "system");
+    record(s, "upgrade", "layout", { version: old }, { version }, "system");
   }
   return s;
 }

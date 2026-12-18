@@ -81,7 +81,7 @@ export function planSvg(pose, lang = 0, layers = [], active = true) {
   }
   if (active)
     svg += `<g transform="translate(${X(Math.max(-29, Math.min(38, x)))} ${Y(Math.max(-22, Math.min(29, z)))}) rotate(${(-yaw * 180) / Math.PI})" pointer-events="none"><circle r="11" fill="#073d52" stroke="white" stroke-width="2"/><path d="M0 -8L6 6 0 3 -6 6Z" fill="#65fad0"/></g>`;
-  svg += `<text x="219" y="470" fill="#365965">ENTRÉE ↑</text><text x="430" y="521" fill="#365965">VIRTULAB 3D  /  02</text></g></svg>`;
+  svg += `<text x="219" y="470" fill="#365965">ENTRÉE ↑</text><text x="430" y="521" fill="#365965">VIRTULAB 3D  /  03</text></g></svg>`;
   return svg;
 }
 export const rules = {
@@ -164,6 +164,21 @@ export const rules = {
     "أُخذ جزء من العينة دون قبول موثّق بعد الفحص.",
     "Prise avant acceptation vérifiée.",
     "Aliquot drawn without verified acceptance.",
+  ],
+  unfinishedQC: [
+    "بدأت محاولة ضبط وأفرغت الدورق قبل تسجيل قراءتها. لا تُحسب هذه المحاولة ضبطًا ناجحًا أو فاشلًا.",
+    "Contrôle commencé puis vidé sans mesure. Son résultat reste inconnu.",
+    "The control was emptied before measurement. No pass or failure was observed.",
+  ],
+  oneSample: [
+    "سُجّلت قراءة واحدة للعينة على هذه السحاحة. لا يمكن حساب متوسط قياسين أو تقييم التكرار.",
+    "Un seul essai sur cette burette. Moyenne et répétabilité non évaluables.",
+    "Only one sample reading on this burette. No pair mean or repeatability check is available.",
+  ],
+  noPair: [
+    "نجح الضبط. لم تُسجّل بعد قراءتان للعينة.",
+    "Contrôle validé. Deux mesures sont attendues.",
+    "QC passed. Two sample measurements are still needed.",
   ],
   missingQC: [
     "يتطلب التمرين قياسين جديدين بعد نجاح الضبط على السحاحة المستعملة.",

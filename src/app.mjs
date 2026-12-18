@@ -1,3 +1,5 @@
+import { trace, observed } from "./audit.mjs";
+import { decisionEvidence, mountReplay, refusalMessages } from "./replay.mjs";
 import { methods, tabs, exercise, practice, example } from "./bench.mjs";
 import { createScene } from "./render.mjs";
 import {
@@ -22,6 +24,7 @@ import {
   receive,
   color,
   operate,
+  denied,
   decide,
   professional,
   restore,
@@ -102,6 +105,7 @@ let g,
   fps = 0,
   loadTime = null,
   frameLog = [],
+  frameWindows = [],
   notifyTimer,
   look = null,
   remap = "",
@@ -185,6 +189,12 @@ function diagnostics() {
     loadMs: loadTime,
     frames: frameCount,
     activeFPS: frameLog.slice(-100),
+    renderWindows: frameWindows.slice(-100),
+    eventLink: { session: s.session, lastId: s.events.length },
+    captureCounts: {
+      details: s.trace?.rows.length || 0,
+      dropped: s.trace?.dropped || 0,
+    },
     drawCalls: g.renderer.info.render.calls,
     triangles: g.renderer.info.render.triangles,
     memory: {
@@ -221,6 +231,7 @@ function words() {
     map: lang("الخريطة", "Plan", "Map"),
     lab: lang("منضدة التحاليل", "Paillasse", "Analysis bench"),
     intake: lang("طلب التحليل", "Demande", "Request"),
+    replay: lang("مراجعة الجلسة", "Relecture de séance", "Session review"),
     journal: lang("السجل", "Journal", "Log"),
     report: lang("التقييم", "Bilan", "Review"),
     settings: lang("الإعدادات", "Réglages", "Settings"),
@@ -420,6 +431,7 @@ function jump(id) {
   const p = stops[id] || viewpoints[id];
   if (!p || blocked(p[0], p[1], g.walls, s.world.open))
     return post(words().locked, true);
+  trace(s, "jump", id);
   const before = where();
   s.world.pose = [...p];
   lastLocation = where();
@@ -428,6 +440,9 @@ function jump(id) {
   update();
 }
 function close() {
+  if (flow) stopFlow(false);
+  $("reviewRoot")?.disposeReplay?.();
+  if (pane && pane !== "replay") trace(s, "leave", pane);
   $("toast").hidden = true;
   pane = "";
   remap = "";
@@ -703,6 +718,7 @@ function objectView() {
 function takeOrPlace(id, to) {
   const success = carry(s, id, to);
   if (!success) {
+    rejected("transfer", "unavailable", { object: id, to });
     post(
       lang(
         "اليد أو الموضع مشغول. افتح الحاوية أو اختر سطحًا آخر.",
@@ -719,8 +735,9 @@ function takeOrPlace(id, to) {
   );
   if (pane) open("items", true);
 }
-function interact(t) {
-  if (!t) return open("items");
+function interact(t, source = "use") {
+  trace(s, "target", source + "." + (t?.id || "none"));
+  if (!t) return open("items", false, source + ".none");
   const { id, type } = t,
     w = s.world;
   if (type === "door" || type === "locker") {
@@ -729,7 +746,8 @@ function interact(t) {
       g.walls.some(
         (o) => o.door === id && touches(w.pose[0], w.pose[1], o, 0.36),
       )
-    )
+    ) {
+      rejected("close", "threshold", { door: id });
       return post(
         lang(
           "ابتعد عن عتبة الباب قبل غلقه.",
@@ -738,6 +756,7 @@ function interact(t) {
         ),
         true,
       );
+    }
     const prev = !!w.open[id];
     w.open[id] = !prev;
     record(s, prev ? "close" : "open", id, { open: prev }, { open: !prev });
@@ -748,7 +767,7 @@ function interact(t) {
   if (type === "item") return takeOrPlace(id, "hand");
   if (type === "surface") {
     if (w.hand) return takeOrPlace(w.hand, id);
-    return open("items");
+    return open("items", false, source + ".surface");
   }
   if (type === "info") {
     item = id;
@@ -1049,7 +1068,22 @@ function labView() {
     [5, 1, 0.5, 0.1, 0.05]
       .map((v) => btn("op:dose:" + v, "+ " + v, "primary"))
       .join("") +
-    '</div><div style="height:11px"></div>' +
+    '</div><button type="button" id="holdflow" class="holdflow">' +
+    lang(
+      "اضغط باستمرار للإضافة التدريجية",
+      "Maintenir pour ajouter",
+      "Hold to dispense",
+    ) +
+    " · " +
+    b("0.05 mL") +
+    "</button>" +
+    small(
+      lang(
+        "حرّر الزر للإيقاف. يتغيّر اللون أثناء الإضافة ولا يتوقف الصب تلقائيًا عند تغيّره.",
+        "Relâcher pour arrêter. Le virage ne coupe pas le débit.",
+        "Release to stop. Colour changes do not stop dispensing.",
+      ),
+    ) +
     flex(
       btn("op:measure", w.measure, f.recorded ? "soft" : "primary", "journal"),
       btn("op:empty", w.empty),
@@ -1161,7 +1195,14 @@ function reportView(decision) {
     .slice(-2);
   return (
     '<div class="measure">' +
-    field(b("E" + d.id) + " · " + w[d.choice], b(d.confidence + " %")) +
+    field(
+      b("E" + d.id) +
+        " · " +
+        w[d.choice] +
+        " · " +
+        lang("ثقتك بالقرار", "Confiance déclarée", "Your confidence"),
+      b(d.confidence + " %"),
+    ) +
     field(
       lang("متوسط آخر قياسين", "Moyenne du doublon", "Last pair mean"),
       b(d.mean == null ? "—" : d.mean.toFixed(2) + " mg/L"),
@@ -1213,6 +1254,7 @@ function reportView(decision) {
           : "") +
         small(b("TH = 100090 × C(EDTA) × ΔV / V₀")),
     ) +
+    decisionEvidence(d, s.events, lang) +
     (e.after.memo ? card(esc(e.after.memo)) : "") +
     (d.confidence >= 85 && d.verdict === "unsupported"
       ? note(
@@ -1268,21 +1310,19 @@ function reportView(decision) {
   );
 }
 
-function observed(v) {
-  if (!v) return v;
-  if (!v.stock) {
-    if (Object.hasOwn(v, "waste")) return { disposed: true };
-    return v;
-  }
-  let { edta, ...other } = v.stock;
-  let { waste, ...remaining } = v;
-  return { ...remaining, stock: other };
-}
 function journalView() {
   const w = words(),
     l = s.lab;
   return (
     note(w.intro) +
+    flex(btn("replay", w.replay, "primary", "journal")) +
+    small(
+      lang(
+        "استعرض الجلسة كاملة أو اقرأ ملف نشاط أو نسخة احتياطية دون استبدال عملك.",
+        "Relire cette séance ou consulter un fichier sans modifier votre travail.",
+        "Review this session or inspect an export without replacing your work.",
+      ),
+    ) +
     flex(
       btn("report", w.report, "primary", "report"),
       btn(
@@ -1681,7 +1721,11 @@ function diagnosticsView() {
     )
   );
 }
-function open(which, keep = false) {
+function open(which, keep = false, trigger = "items") {
+  if (flow) stopFlow(false);
+  $("reviewRoot")?.disposeReplay?.();
+  if (!keep && which !== pane && which !== "replay") trace(s, "view", which);
+
   if (!keep && which === "items") {
     near = g.nearby(s.world.pose);
     record(
@@ -1690,6 +1734,7 @@ function open(which, keep = false) {
       "Q",
       {},
       {
+        trigger,
         range: reach,
         visible: near.map((t) => ({ id: t.id, m: rounded(t.d, 2) })),
         held: s.world.hand,
@@ -1708,6 +1753,7 @@ function open(which, keep = false) {
       lab: labView,
       report: reportView,
       journal: journalView,
+      replay: () => '<div id="reviewRoot"></div>',
       settings: settingsView,
       help: helpView,
       scenario: scenarioView,
@@ -1758,57 +1804,97 @@ function open(which, keep = false) {
       guide: "lab",
       last: "report",
       diagnostics: "settings",
+      replay: "journal",
       scenario: "lab",
     }[which] || which,
-    ["map"].includes(which),
+    ["map", "replay"].includes(which),
     keep,
   );
+  if (which === "replay") mountReplay($("reviewRoot"), s, cfg.lang);
+}
+function rejected(action, reason, params = {}) {
+  denied(s, action, reason, params);
+  save();
 }
 function opError(e) {
-  const map = {
-    needSample: lang(
-      "انقل العينة إلى طاولة CHM أولًا.",
-      "Déposer le flacon sur CHM.",
-      "Place sample at CHM first.",
-    ),
-    needAliquot: lang(
-      "اختر جزءًا من العينة أو الضبط.",
-      "Choisir un prélèvement.",
-      "Select a sample or control aliquot.",
-    ),
-    clearFirst: lang(
-      "أفرغ الدورق قبل بدء تجربة جديدة.",
-      "Vider avant tout nouvel essai.",
-      "Empty the flask before a new trial.",
-    ),
-    empty: lang("الدورق فارغ.", "Fiole vide.", "Flask empty."),
-    stock: lang(
-      "الكمية المتبقية غير كافية.",
-      "Stock insuffisant.",
-      "Insufficient stock.",
-    ),
-    range: lang(
-      "تجاوزت سعة السحاحة.",
-      "Capacité dépassée.",
-      "Burette capacity exceeded.",
-    ),
-    zero: lang(
-      "لم يُضف المعايِر بعد.",
-      "Aucun titrant ajouté.",
-      "No titrant added yet.",
-    ),
-    done: lang("تمت الإضافة مسبقًا.", "Déjà ajouté.", "Already added."),
-    noSpare: lang(
-      "لا تتوفر سحاحة بديلة أخرى.",
-      "Aucune autre burette.",
-      "No further spare.",
-    ),
-  };
+  const map = refusalMessages(lang);
   if (!map[e.message]) fail(e);
   post(map[e.message] || e.message, true);
 }
 
+// A held control requests fixed increments. No hidden endpoint or clock catch-up.
+let flow = null;
+function stopFlow(refresh = true) {
+  if (!flow) return;
+  clearTimeout(flow.timer);
+  flow = null;
+  trace(s, "release", "dose");
+  save();
+  if (refresh && pane === "lab" && method === "TH-01") open("lab", true);
+}
+function pulse() {
+  if (!flow) return;
+  if (
+    pane !== "lab" ||
+    method !== "TH-01" ||
+    document.hidden ||
+    !atBench() ||
+    !flow.button.isConnected
+  ) {
+    stopFlow();
+    return;
+  }
+  try {
+    operate(s, "dose", 0.05, "hold");
+  } catch (e) {
+    rejected("dose", e.message, { amount: 0.05 });
+    stopFlow();
+    opError(e);
+    return;
+  }
+  update();
+  const t = document.createElement("template");
+  t.innerHTML = labView();
+  $("content")
+    .querySelector(".measure")
+    .replaceWith(t.content.querySelector(".measure"));
+  flow.timer = setTimeout(pulse, flow.first ? 390 : 170);
+  flow.first = false;
+}
+document.addEventListener("pointerdown", (e) => {
+  const button = e.target.closest("#holdflow");
+  if (!button || flow || !e.isPrimary || e.button !== 0) return;
+  e.preventDefault();
+  flow = { button, pointer: e.pointerId, first: true };
+  button.dataset.on = "1";
+  try {
+    button.setPointerCapture(e.pointerId);
+  } catch {}
+  trace(s, "hold", "dose");
+  pulse();
+});
+for (const k of ["pointerup", "pointercancel", "lostpointercapture"])
+  document.addEventListener(
+    k,
+    (e) => {
+      if (flow && flow.pointer === e.pointerId) stopFlow();
+    },
+    true,
+  );
+document.addEventListener("pointermove", (e) => {
+  if (flow && flow.pointer === e.pointerId) {
+    const r = flow.button.getBoundingClientRect();
+    if (
+      e.clientX < r.left ||
+      e.clientX > r.right ||
+      e.clientY < r.top ||
+      e.clientY > r.bottom
+    )
+      stopFlow();
+  }
+});
 function act(keyName) {
+  if (flow) stopFlow(false);
   const [a, k, v] = keyName.split(":"),
     w = words();
   features.add(a);
@@ -1846,17 +1932,24 @@ function act(keyName) {
       }
       return open("lab");
     case "clearPractice":
+      trace(s, "option", "defaults." + method);
       practiceInputs = example(method);
       practiceResult = null;
       return open("lab");
     case "calculate": {
       if (!atBench() || method === "TH-01") return;
       const fields = [0, 1, 2, 3].map((i) => $("v" + i));
-      if (!fields.every((el) => el.reportValidity())) return;
+      if (!fields.every((el) => el.reportValidity()))
+        return rejected(method, "field", {
+          invalid: fields
+            .map((el, i) => (el.validity.valid ? -1 : i))
+            .filter((i) => i >= 0),
+        });
       practiceInputs = fields.map((el) => el.valueAsNumber);
       try {
         practiceResult = exercise(s, method, practiceInputs);
       } catch {
+        rejected(method, "range", { inputs: practiceInputs });
         return post(
           lang(
             "راجع القيم الموجبة وترتيب الحجمين أو القراءتين.",
@@ -1877,7 +1970,10 @@ function act(keyName) {
       item = k;
       return open("object");
     case "interact":
-      return interact(near.find((t) => t.id === k));
+      return interact(
+        near.find((t) => t.id === k),
+        "list",
+      );
     case "place":
       if (
         s.world.hand &&
@@ -1894,7 +1990,8 @@ function act(keyName) {
       receive(s, k);
       break;
     case "dispatch":
-      if (!carry(s, "sample", "CHM", true))
+      if (!carry(s, "sample", "CHM", true)) {
+        rejected("dispatch", "noSlot");
         return post(
           lang(
             "حرّر موضعًا على طاولة CHM.",
@@ -1903,6 +2000,7 @@ function act(keyName) {
           ),
           true,
         );
+      }
       post(
         lang("وصلت العينة إلى CHM.", "Échantillon à CHM.", "Sample at CHM."),
       );
@@ -1914,6 +2012,7 @@ function act(keyName) {
       try {
         operate(s, k, v ? Number(v) : undefined);
       } catch (e) {
+        rejected(k, e.message, { amount: v ? Number(v) : null });
         opError(e);
         return;
       }
@@ -1923,7 +2022,8 @@ function act(keyName) {
       return;
     }
     case "decide":
-      if (!$("reported").reportValidity()) return;
+      if (!$("reported").reportValidity())
+        return rejected("decision", "reported");
       decide(
         s,
         $("choice").value,
@@ -1934,6 +2034,7 @@ function act(keyName) {
       save();
       return open("last");
     case "evidence": {
+      trace(s, "view", "evidence." + k);
       const e = s.events[Number(k) - 1];
       display(
         "E" + e.id + " · " + esc(e.type),
@@ -1961,10 +2062,16 @@ function act(keyName) {
       return;
     }
     case "print":
+      trace(s, "print", "report");
+      save();
       return window.print();
     case "export":
+      trace(s, "export", "activity");
+      save();
       return download("activity", professional(s));
     case "backup":
+      trace(s, "export", "backup");
+      save();
       return download("backup", s);
     case "restore":
       return $("import").click();
@@ -1972,7 +2079,11 @@ function act(keyName) {
     case "diag": {
       const n = $("remark").value.trim();
       if (n) notes.push(n);
-      if (a === "diag") download("diagnostics", diagnostics());
+      if (a === "diag") {
+        trace(s, "export", "diagnostic");
+        save();
+        download("diagnostics", diagnostics());
+      }
       return open("diagnostics", true);
     }
     case "delete":
@@ -1996,6 +2107,7 @@ function act(keyName) {
       record(s, "lighting", "sky", {}, { night: s.world.night });
       break;
     case "full":
+      trace(s, "option", "fullscreen");
       (document.fullscreenElement
         ? document.exitFullscreen()
         : document.documentElement.requestFullscreen()
@@ -2006,6 +2118,9 @@ function act(keyName) {
         return post("0 – 99999", true);
       method = "TH-01";
       s = newState($("case").value, +$("seed").value);
+      frameWindows = [];
+      frameLog = [];
+      profile = 0;
       lastLocation = where();
       stored = true;
       g.sync();
@@ -2019,6 +2134,8 @@ function act(keyName) {
   if (pane) open(pane, true);
 }
 document.addEventListener("click", (e) => {
+  if (e.detail === 0 && e.target.closest("#holdflow"))
+    return act("op:dose:0.05");
   let a = e.target.closest("[data-act]");
   if (a) act(a.dataset.act);
 });
@@ -2054,6 +2171,11 @@ document.addEventListener("change", async (e) => {
   const el = e.target,
     k = el.dataset.set;
   if (k) {
+    trace(
+      s,
+      "option",
+      k + ":" + (el.type === "checkbox" ? Number(el.checked) : +el.value),
+    );
     cfg[k] = el.type === "checkbox" ? el.checked : +el.value;
     g.resize(cfg);
     dirty = true;
@@ -2063,6 +2185,7 @@ document.addEventListener("change", async (e) => {
   }
   if (el.dataset.layer != null) {
     const i = +el.dataset.layer;
+    trace(s, "layer", i + ":" + Number(el.checked));
     layers = el.checked ? [...layers, i] : layers.filter((v) => v !== i);
     $("plan").innerHTML = planSvg(s.world.pose, cfg.lang, layers);
   }
@@ -2083,6 +2206,9 @@ document.addEventListener("change", async (e) => {
         return;
       method = "TH-01";
       s = j;
+      frameWindows = [];
+      frameLog = [];
+      profile = 0;
       stored = true;
       lastLocation = where();
       record(s, "resume", "backup");
@@ -2130,9 +2256,11 @@ canvas.addEventListener("pointerup", (e) => {
   look = null;
   if (click) {
     const t = pointer(e);
-    if (t) interact(t);
-    else if (!pane) open("items");
-  } else save();
+    if (!pane) interact(t, "pointer");
+  } else {
+    trace(s, "look");
+    save();
+  }
 });
 canvas.addEventListener("pointercancel", () => (look = null));
 const shortcuts = {
@@ -2162,11 +2290,17 @@ window.addEventListener("keydown", (e) => {
         lang("المفتاح محجوز", "Touche réservée", "Key reserved"),
         true,
       );
+    trace(s, "option", "remap." + remap);
     cfg.keys[remap] = c;
     remap = "";
     save();
     menu();
     open("settings", true);
+    return;
+  }
+  if (flow && c === "Escape") {
+    e.preventDefault();
+    stopFlow();
     return;
   }
   if (c === "Escape" && !e.repeat) {
@@ -2200,6 +2334,7 @@ window.addEventListener("keydown", (e) => {
       let type = s.world.hand ? "surface" : "item";
       interact(
         focus?.type === type ? focus : near.find((t) => t.type === type),
+        "grab",
       );
     }
     return;
@@ -2220,6 +2355,7 @@ window.addEventListener("keydown", (e) => {
     if (cfg.step && ["ArrowLeft", "ArrowRight"].includes(c)) {
       if (!e.repeat) {
         s.world.pose[2] += ((c === "ArrowLeft" ? 1 : -1) * Math.PI) / 12;
+        trace(s, "look", "step");
         dirty = true;
       }
       return;
@@ -2228,12 +2364,30 @@ window.addEventListener("keydown", (e) => {
   }
 });
 window.addEventListener("keyup", (e) => held.delete(e.code));
+window.addEventListener("focus", () => {
+  if (g && pane !== "replay") trace(s, "return");
+});
 window.addEventListener("blur", () => {
+  if (g && pane !== "replay") trace(s, "unfocused");
+  if (flow) stopFlow();
   held.clear();
   look = null;
   save();
 });
-window.addEventListener("pagehide", save);
+window.addEventListener("pagehide", () => {
+  if (flow) stopFlow(false);
+  save();
+});
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    if (flow) stopFlow();
+    held.clear();
+    look = null;
+  }
+  if (pane !== "replay")
+    trace(s, "visibility", document.hidden ? "hidden" : "visible");
+  save();
+});
 window.addEventListener("resize", () => {
   if (g) g.resize(cfg);
   dirty = true;
@@ -2254,6 +2408,8 @@ function frame(time) {
     const dist = (cfg.speed * dt) / Math.max(1, Math.hypot(f, r));
     const a = Math.sin(p[2]),
       c = Math.cos(p[2]);
+    const mx = p[0],
+      mz = p[1];
     move(
       p,
       (r * c - f * a) * dist,
@@ -2261,6 +2417,9 @@ function frame(time) {
       g.walls,
       s.world.open,
     );
+    if (f || r)
+      trace(s, Math.hypot(mx - p[0], mz - p[1]) < 0.0001 ? "barrier" : "walk");
+    else trace(s, "turn");
     dirty = true;
     if (lastLocation !== where()) {
       record(s, "walk", where(), { zone: lastLocation }, { zone: where() });
@@ -2286,6 +2445,17 @@ function frame(time) {
     if (time - lastFPS >= 700 && profile > 2) {
       fps = rounded((1000 * (profile - 1)) / (time - lastFPS), 1);
       frameLog.push(fps);
+      frameWindows.push({
+        at: new Date().toISOString(),
+        event: s.events.length,
+        zone: where(),
+        mode: pane || "world",
+        quality: cfg.quality,
+        intervals: profile - 1,
+        windowMs: Math.round(time - lastFPS),
+        fps,
+      });
+      if (frameWindows.length > 100) frameWindows.shift();
       if (frameLog.length > 500) frameLog.shift();
       top();
       lastFPS = time;

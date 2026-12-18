@@ -4,3 +4,5 @@ __pycache__/
 *.log
 VIRTULAB-*.json
 private/
+VIRTULAB-Session-Review-*.html
+VIRTULAB*.pdf
