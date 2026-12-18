@@ -1,0 +1,21 @@
+ID	العربية	Français	English	x_min	z_min	x_max	z_max	m²	نوع التجهيز	النطاق
+ADM	البهو والاستقبال	Accueil	Main lobby	-6	9	6	20	132	L2	واجهة وردهة ومكتب وانتظار وتوجيه
+SMP	استقبال العينات	Réception des échantillons	Sample intake	6	9	15	20	99	L3	طلب TH واحد وفحص قرار وتوزيع، ثلاجة وطباعة للعرض
+STO	مخزن اللوازم	Magasin	Supplies	-15	9	-6	20	99	L2	رفوف وخزانة ودرج عاملان، تخزين محدود بمواضع
+TRN	قاعة التكوين	Formation	Training	-25	9	-15	20	110	L1	مقاعد وحواسيب
+QMS	إدارة الجودة	Qualité	Quality office	15	9	25	20	110	L1	مكاتب بلا إجراءات جودة عاملة
+CHM	التحاليل الفيزيوكيميائية	Physico-chimie	Physical chemistry	2.5	-7	14	5	138	L3	سحاحة افتراضية وضبط وتحليل وتقرير، أجهزة أخرى تعريفية
+PRE	تحضير العينات	Préparation	Preparation	-14	-7	-2.5	5	138	L2	سطح لوضع الأدوات، تجهيزات معاينة
+WSH	غسل الزجاجيات	Laverie	Glassware wash	-25	-1	-14	5	66	L1	أحواض للعرض
+MET	المترولوجيا	Métrologie	Metrology	-25	-7	-14	-1	66	L1	ميزان وتجهيزات عرض
+PHY	التحاليل الفيزيائية	Physique	Physical testing	14	-1	25	5	66	L1	أجهزة عرض
+INS	التحاليل الآلية	Instrumentation	Instrumentation	14	-7	25	-1	66	L1	تجهيزات عامة بديلة، لا تحليل آلي
+SEN	التحاليل الحسّية	Analyse sensorielle	Sensory analysis	-25	-20	-16	-11	81	L1	مقصورات تصورية دون محاكاة حسية
+ICT	المعلوماتية	Informatique	IT	-16	-20	-11.5	-11	40.5	L1	خزائن خوادم بصرية
+MNT	الصيانة	Maintenance	Maintenance	-11.5	-20	-7	-11	40.5	L1	رفوف للعرض
+TEC	الخدمات التقنية	Services techniques	Utilities	-7	-20	-2.5	-11	40.5	L1	تجهيزات خدمات رمزية
+CLD	التخزين المبرد	Stockage au froid	Cold storage	2.5	-20	7	-11	40.5	L1	ثلاجات غير حرارية
+SAF	السلامة	Sécurité	Safety	7	-20	11.5	-11	40.5	L2	تبديل حالة الحماية، مطفأة عرض
+ENV	البيئة	Environnement	Environment	11.5	-20	16	-11	40.5	L1	منضدة وجهاز عرض
+WST	إدارة النفايات	Déchets	Waste	16	-20	20.5	-11	40.5	L1	حاويات عرض، رصيد السوائل محاسبي فقط
+MB	الأحياء الدقيقة · مقيّد	Microbiologie · fermé	Microbiology · closed	20.5	-20	25	-11	40.5	L0	حيز محجوز، يمنع الدخول ولا يوجد نشاط بيولوجي
