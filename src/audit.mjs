@@ -1,4 +1,5 @@
 // Session evidence. Only in-app commands are accepted. Never record free typing or screen content.
+import { compareReadings, onScale } from "./meter.mjs";
 import { roomAt } from "./plan.mjs";
 export const traceLimit = 2400;
 const coord = (p) => p.map((v) => Number(v.toFixed(3)));
@@ -140,6 +141,17 @@ export function summarize(events) {
     tally,
     zones,
     doses,
+    manualReadings: events
+      .filter((e) => e.type === "measure" && e.after.optics)
+      .map((e) => ({
+        id: e.id,
+        initial: e.after.initial,
+        final: e.after.final,
+        ...e.after.optics,
+      })),
+    heldIncrements: events.filter(
+      (e) => e.type === "dose" && e.after.input === "hold",
+    ).length,
     indicatedTotalMl: Number(dispensed.toFixed(3)),
     changes,
     interrupted,
@@ -173,11 +185,28 @@ export function atDecision(events, d) {
     discardedStart: abandoned?.refs?.[0] ?? null,
   };
 }
+function recordedLevels(m) {
+  if (!m.optics) return m.initial === 0 && onScale(m.final);
+  const a = m.optics;
+  try {
+    const actual = compareReadings(
+      m.initial,
+      m.final,
+      a.referenceStart,
+      a.referenceEnd,
+      a.initialEye,
+      a.finalEye,
+    );
+    return Object.entries(actual).every(([k, v]) => a[k] === v);
+  } catch {
+    return false;
+  }
+}
 export function validateActivity(d) {
   if (
     !d ||
     d.schema !== 1 ||
-    !["0.1.0", "0.2.0", "0.3.0"].includes(d.version) ||
+    !["0.1.0", "0.2.0", "0.3.0", "0.4.0"].includes(d.version) ||
     !Array.isArray(d.events) ||
     !d.events.length ||
     d.events.length > 50000 ||
@@ -230,6 +259,8 @@ export function validateActivity(d) {
       typeof e.after === "object" &&
       e.before &&
       typeof e.before === "object" &&
+      (e.type !== "measure" ||
+        (Number.isFinite(e.after.result) && recordedLevels(e.after))) &&
       (e.type !== "dose" ||
         (Number.isFinite(e.after.amount) &&
           Number.isFinite(e.after.flask?.reading) &&

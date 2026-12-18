@@ -1,3 +1,4 @@
+import { scaleLevel } from "./meter.mjs";
 import * as T from "three";
 import {
   rooms,
@@ -1472,7 +1473,40 @@ export function createScene(canvas, state) {
       black,
     );
   cyl(bx, 1.499, bz, 0.008, 0.128, edge);
-  box(bx, 1.5, bz, 0.094, 0.016, 0.019, blue);
+  const tap = group(
+    bx,
+    1.5,
+    bz + 0.009,
+    () => {
+      cyl(0, 0, 0, 0.016, 0.052, steel).rotation.x = pi / 2;
+      box(0, 0, 0.026, 0.095, 0.015, 0.016, blue);
+      box(0.035, 0, 0.03, 0.012, 0.014, 0.016, white);
+    },
+    0,
+    true,
+  );
+  const stream = group(
+    bx,
+    1.419,
+    bz,
+    () => cyl(0, 0, 0, 0.0027, 0.036, mat(0x61d9ef, 0.8)),
+    0,
+    true,
+  );
+  stream.visible = false;
+  function turnValve(step) {
+    tap.rotation.z =
+      step === 0.5
+        ? pi / 2
+        : step === 0.1
+          ? pi / 3
+          : step === 0.05
+            ? pi / 6
+            : 0;
+    stream.visible = step > 0;
+    stream.scale.x = stream.scale.z =
+      step === 0.5 ? 1.75 : step === 0.1 ? 1.2 : 0.72;
+  }
   erlen(bx, 1.129, bz, 1.04);
   const fluid = group(
     bx,
@@ -1945,7 +1979,7 @@ export function createScene(canvas, state) {
       liquid.userData.h = h;
     }
     fluid.children[0].material.color.setHex(waterColors[color(s)]);
-    edta.scale.y = 0.577 * (1 - f.reading / 50);
+    edta.scale.y = 0.577 - scaleLevel(f) * 0.0114;
     if (lightMode !== w.night) {
       lightMode = w.night;
       scene.fog.color.setHex(w.night ? 0x1c2f42 : 0xd0e7ef);
@@ -2010,11 +2044,13 @@ export function createScene(canvas, state) {
       camera.position.set(bx + 0.56, 1.675, bz + 1.46);
       camera.lookAt(bx, 1.565, bz);
       camera.fov = 51;
+      if (innerWidth <= 800) camera.clearViewOffset();
+      const offset = state().lab.manual ? 329 : 218;
       if (innerWidth > 800)
         camera.setViewOffset(
           innerWidth,
           innerHeight,
-          settings.lang === 0 ? 218 : -218,
+          settings.lang === 0 ? offset : -offset,
           0,
           innerWidth,
           innerHeight,
@@ -2033,5 +2069,15 @@ export function createScene(canvas, state) {
     if (macro && state().world.hand) picks[state().world.hand].g.visible = true;
   }
   sync();
-  return { walls, targets, nearby, hit, resize, draw, sync, renderer };
+  return {
+    walls,
+    targets,
+    nearby,
+    hit,
+    resize,
+    draw,
+    sync,
+    renderer,
+    turnValve,
+  };
 }

@@ -81,7 +81,7 @@ export function planSvg(pose, lang = 0, layers = [], active = true) {
   }
   if (active)
     svg += `<g transform="translate(${X(Math.max(-29, Math.min(38, x)))} ${Y(Math.max(-22, Math.min(29, z)))}) rotate(${(-yaw * 180) / Math.PI})" pointer-events="none"><circle r="11" fill="#073d52" stroke="white" stroke-width="2"/><path d="M0 -8L6 6 0 3 -6 6Z" fill="#65fad0"/></g>`;
-  svg += `<text x="219" y="470" fill="#365965">ENTRÉE ↑</text><text x="430" y="521" fill="#365965">VIRTULAB 3D  /  03</text></g></svg>`;
+  svg += `<text x="219" y="470" fill="#365965">ENTRÉE ↑</text><text x="430" y="521" fill="#365965">VIRTULAB 3D  /  04</text></g></svg>`;
   return svg;
 }
 export const rules = {
@@ -109,6 +109,21 @@ export const rules = {
     "قُبلت العينة رغم اختلاف الهوية.",
     "Acceptation malgré le conflit.",
     "Accepted with conflicting identifiers.",
+  ],
+  eyeLevel: [
+    "لم يكن النظر في مستوى الهلال عند تثبيت إحدى القراءات.",
+    "Lecture hors du niveau du ménisque.",
+    "Eye not level with the meniscus at a reading.",
+  ],
+  readingError: [
+    "راجع القراءتين وفرق الحجم. تجاوز الانحراف حد التمرين ±0.02 مل.",
+    "Écart de lecture ou de volume supérieur à 0,02 mL.",
+    "A reading or the volume exceeds the ±0.02 mL exercise tolerance.",
+  ],
+  readingOK: [
+    "القراءات اليدوية المعنية ضمن سماحية التمرين وبمستوى النظر المطلوب.",
+    "Lectures manuelles alignées et dans la tolérance.",
+    "Manual readings aligned and within exercise tolerance.",
   ],
   goodHold: [
     "أوقفت معالجة عينة متعارضة الهوية.",

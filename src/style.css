@@ -670,6 +670,7 @@ summary {
   padding: 6px 10px;
 }
 #toast {
+  pointer-events: none;
   position: fixed;
   z-index: 9;
   bottom: 92px;
@@ -1137,5 +1138,371 @@ summary {
   }
   #panel #content {
     padding: 6px 12px;
+  }
+}
+
+/* TH-01. Keep the enlarged scale next to the same dispensing controls. */
+#panel.opticalPanel {
+  width: min(658px, calc(100vw - 32px));
+}
+#panel:has(.meterBar) header {
+  padding: 9px 16px;
+}
+#panel:has(.meterBar) #content {
+  padding: 11px 14px 24px;
+}
+.meterBar,
+.meterBar > div,
+.valveRate,
+.valveRate > div,
+.qcLine > div,
+.aim,
+.scopeTitle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.meterBar {
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+.meterBar > span {
+  font-size: 11px;
+  color: #4f6370;
+}
+.meterBar > div {
+  border-radius: 10px;
+  background: #dfebec;
+  gap: 2px;
+  padding: 3px;
+}
+.meterBar button,
+.valveRate button,
+.aim button {
+  padding: 4px 10px;
+  min-height: 26px;
+  border-radius: 7px;
+  font-size: 12px;
+}
+.meterBar button {
+  background: none;
+  border: none;
+  color: #365365;
+}
+.meterBar button[aria-pressed="true"] {
+  background: #13485b;
+  color: white;
+  box-shadow: 0 2px 4px #11223317;
+}
+.meterBar button:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.qcLine {
+  border: 1px solid #cfdfdf;
+  border-radius: 10px;
+  padding: 6px 10px;
+  margin-bottom: 10px;
+  font-size: 12px;
+  background: #fff;
+}
+.qcLine .good {
+  color: #007566;
+}
+.qcLine .wait {
+  color: #8c511f;
+}
+.qcLine > div {
+  font-weight: bold;
+}
+.qcLine p {
+  margin: 2px 0 0;
+  color: #3c5662;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.meterGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 209px;
+  gap: 13px;
+  align-items: start;
+}
+.meterTools {
+  min-width: 0;
+}
+.scope {
+  position: sticky;
+  top: 0;
+  border-radius: 13px;
+  border: 1px solid #b8cecf;
+  background: white;
+  padding: 10px;
+  box-shadow: 0 4px 14px #10364309;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.scopeTitle {
+  color: #10374b;
+  font-weight: 700;
+  font-size: 14px;
+}
+.scopeTitle bdi {
+  color: #05786e;
+}
+.scope [data-lens] {
+  width: 100%;
+  height: auto;
+  max-height: 27vh;
+  min-height: 195px;
+  background: #eff6f6;
+  border: 1px solid #dbe7e6;
+  border-radius: 8px;
+}
+.scope small,
+.meterTools small {
+  font-size: 11px;
+  line-height: 1.48;
+}
+.scope .aim button {
+  font-size: 14px;
+  flex: 1;
+  min-width: 32px;
+  padding: 4px 5px;
+}
+.scope .aim button:nth-child(2) {
+  flex: 2;
+  font-size: 12px;
+}
+.scope label {
+  font-size: 12px;
+  font-weight: 700;
+}
+.scope input {
+  width: 100%;
+  font: 700 19px Arial;
+  text-align: center;
+  padding: 6px;
+  line-height: 1.1;
+  border: 1px solid #a9c1c4;
+  border-radius: 9px;
+}
+.scope .row {
+  margin: 0;
+  font-size: 12px;
+}
+.scope.standby {
+  padding: 22px 13px;
+  background: #e5f5f3;
+  color: #135968;
+  text-align: center;
+  justify-content: center;
+  min-height: 325px;
+}
+.scope.standby span {
+  font: 600 24px Arial;
+  color: #017d75;
+  direction: ltr;
+}
+.scope.standby p {
+  margin: 5px 0 13px;
+}
+.scope button.primary {
+  min-height: 34px;
+}
+#content:has(.meterBar) .methods {
+  margin-bottom: 8px;
+}
+#content:has(.meterBar) .methods button {
+  padding: 4px 8px;
+  min-height: 31px;
+}
+#content:has(.meterBar) .measure {
+  margin: 0 0 6px;
+  padding: 7px 12px;
+  border-radius: 11px;
+}
+#content:has(.meterBar) .measure .row {
+  margin: 0;
+}
+#content:has(.meterBar) .measure strong {
+  font-size: 22px;
+}
+#content:has(.meterBar) .flex {
+  gap: 5px;
+  margin: 6px 0;
+}
+#content:has(.meterBar) .flex button {
+  font-size: 12px;
+  padding: 4px 8px;
+  min-height: 32px;
+}
+#content:has(.meterBar) h3 {
+  font-size: 13px;
+  margin: 9px 0 4px;
+}
+.valve {
+  padding: 6px 9px 8px;
+  margin: 8px 0 3px;
+  border-radius: 11px;
+  background: #dfeeee;
+  border: 1px solid #d1e1e1;
+}
+.valveRate {
+  font-size: 12px;
+  font-weight: bold;
+  color: #205260;
+}
+.valveRate button {
+  padding: 3px 10px;
+}
+.valveRate .active {
+  background: #117568;
+  color: white;
+  border-color: transparent;
+}
+.valve .holdflow {
+  margin: 6px 0 0;
+  min-height: 36px;
+  padding: 6px 10px;
+}
+.valve .handle {
+  transform-origin: 13px 11.5px;
+  transition: transform 0.12s;
+}
+.holdflow[data-on] .handle {
+  transform: rotate(75deg);
+}
+.readingNote {
+  font-size: 12px;
+  padding: 7px 8px;
+  border-radius: 9px;
+  background: #e6f4f1;
+  color: #155b55;
+  margin: 4px 0;
+}
+.readingNote.check {
+  background: #fff1dc;
+  color: #713f11;
+}
+.scope .readingNote {
+  margin: 0 -4px;
+}
+.readingNote td,
+.readingNote th {
+  font: 12px/1.45 Arial;
+  padding: 5px 2px;
+  text-align: center;
+}
+.readingNote th {
+  font-weight: bold;
+}
+.readingPair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 6px;
+  font-size: 12px;
+}
+@media (max-width: 640px) {
+  .meterGrid {
+    grid-template-columns: 1fr;
+  }
+  .scope {
+    grid-row: 1;
+    position: relative;
+    display: grid;
+    grid-template-columns: 42% 1fr;
+    align-items: center;
+    gap: 5px 10px;
+  }
+  .scope .scopeTitle,
+  .scope .readingNote,
+  .scope.standby > * {
+    grid-column: 1/-1;
+  }
+  .scope [data-lens] {
+    grid-row: 2 / span 6;
+    min-height: 152px;
+    max-height: 235px;
+  }
+  .scope.standby {
+    min-height: 0;
+  }
+  .scope input {
+    min-width: 0;
+  }
+}
+@media print {
+  .readingPair {
+    display: flex;
+    gap: 12px;
+    break-inside: avoid;
+  }
+  .readingPair > div {
+    flex: 1;
+  }
+  .readingNote th,
+  .readingNote td {
+    font-size: 10px;
+    padding: 2px;
+  }
+  .readingNote {
+    margin: 0;
+    padding: 2px 6px;
+  }
+}
+
+@media print {
+  #content:has(.proof) {
+    font-size: 12px;
+    line-height: 1.45;
+  }
+  #content:has(.proof) .note,
+  #content:has(.proof) .card {
+    margin: 3px 0;
+    padding: 4px 8px;
+  }
+  #content:has(.proof) .row {
+    margin: 2px 0;
+    font-size: 12px;
+  }
+  #content:has(.proof) .measure strong {
+    font-size: 17px;
+  }
+  #content:has(.proof) button.plain {
+    min-height: 14px;
+    padding: 0 3px;
+    font-size: 10px;
+  }
+  #content:has(.proof) h3 {
+    margin: 7px 0 4px;
+    font-size: 13px;
+  }
+  #content:has(.proof) .readingPair small {
+    font-size: 10px;
+  }
+  #content:has(.proof) .proof {
+    margin: 2px 0;
+  }
+  #content:has(.proof) .proof .case-row {
+    line-height: 1.32;
+  }
+  #content:has(.proof) p {
+    margin: 4px 0;
+  }
+}
+
+@media (min-width: 1010px) {
+  body:has(#panel.opticalPanel:not([hidden])) #toast {
+    top: auto;
+    bottom: 24px;
+    left: calc((100vw - 674px) / 2);
+    width: min(485px, calc(100vw - 705px));
+  }
+  html[dir="ltr"] body:has(#panel.opticalPanel:not([hidden])) #toast {
+    left: calc((100vw + 674px) / 2);
   }
 }

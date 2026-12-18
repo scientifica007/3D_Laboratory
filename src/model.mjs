@@ -1,3 +1,16 @@
+import {
+  steps,
+  origin,
+  onScale,
+  eyeOK,
+  scaleLevel,
+  delivered,
+  compareReadings,
+  passedQC,
+  readable,
+  pairStats,
+  validOptics,
+} from "./meter.mjs";
 import { summarize, traceOK } from "./audit.mjs";
 import {
   initialObjects,
@@ -7,7 +20,7 @@ import {
   objects,
   surfaces,
 } from "./plan.mjs";
-export const version = "0.3.0",
+export const version = "0.4.0",
   schema = 1;
 export const rounded = (n, d = 4) => Number(n.toFixed(d));
 export const initial = {
@@ -186,7 +199,8 @@ export function factor(s) {
   return s.lab.rig === 1 ? s.hidden.factor : 1;
 }
 function observable(f) {
-  const { actual, ...r } = f;
+  const { actual, optical, ...r } = f;
+  if (optical) r.manual = true;
   delete r.history;
   return r;
 }
@@ -206,6 +220,9 @@ export function denied(s, action, reason, params = {}) {
       reading: f.reading,
       hand: s.world.hand,
       ppe: s.world.ppe,
+      recorded: f.recorded,
+      rig: s.lab.rig,
+      manual: !!s.lab.manual,
       ...params,
     },
     { applied: false, reason },
@@ -216,6 +233,33 @@ export function operate(s, action, arg, input = "single") {
   const l = s.lab,
     f = l.flask,
     stock = l.stock;
+  // A reading mode belongs to the entire aliquot. Positions are never silently reset mid-run.
+  if (action === "meter") {
+    if (f.kind) throw Error("clearFirst");
+    if (![0, 1].includes(arg)) throw Error("scale");
+    const before = !!l.manual;
+    l.manual = !!arg;
+    l.eye = 0;
+    return record(
+      s,
+      "meter",
+      "burette",
+      { manual: before },
+      { manual: l.manual },
+    );
+  }
+  if (action === "aim") {
+    if (!l.manual || !eyeOK(arg)) throw Error("scale");
+    const eye = l.eye;
+    l.eye = arg;
+    return record(s, "aim", "burette", { eye }, { eye: arg });
+  }
+  if (action === "valve") {
+    if (!steps.includes(arg)) throw Error("range");
+    const before = l.step || 0.05;
+    l.step = arg;
+    return record(s, "valve", "burette", { step: before }, { step: arg });
+  }
   const prev = {
     flask: observable(f),
     stock: { ...stock },
@@ -253,6 +297,12 @@ export function operate(s, action, arg, input = "single") {
     f.aliquot = arg;
     f.accepted = !!acceptedCheck(s);
     f.intakeEvent = s.intakeEvent || 0;
+    if (l.manual)
+      f.optical = {
+        start: origin(s.seed, s.events.length + 1),
+        first: null,
+        eye: null,
+      };
   } else {
     if (!f.kind) throw Error("needAliquot");
     switch (action) {
@@ -269,8 +319,30 @@ export function operate(s, action, arg, input = "single") {
       case "mix":
         f.mixed = true;
         break;
+      case "initial": {
+        if (!f.optical || f.optical.first != null || f.reading)
+          throw Error("done");
+        if (!onScale(arg) || arg === 50) throw Error("scale");
+        f.optical.first = arg;
+        f.optical.eye = l.eye;
+        const id = record(
+          s,
+          "initial",
+          "burette",
+          { rig: l.rig },
+          { entered: arg, eye: l.eye },
+          "learner",
+          [f.history.at(-1)],
+        );
+        f.history.push(id);
+        return id;
+      }
       case "dose": {
-        if (![0.05, 0.1, 0.5, 1, 5].includes(arg) || f.reading + arg > 50.00001)
+        if (f.optical && f.optical.first == null) throw Error("startMissing");
+        if (
+          ![0.05, 0.1, 0.5, 1, 5].includes(arg) ||
+          scaleLevel(f) + arg > 50.00001
+        )
           throw Error("range");
         const a = rounded(factor(s) * arg);
         take(stock, "edta", a);
@@ -280,14 +352,31 @@ export function operate(s, action, arg, input = "single") {
       }
       case "measure": {
         if (f.reading === 0) throw Error("zero");
-        const result = rounded(hardness(0.01, f.reading, f.aliquot), 3);
+        const z = f.optical;
+        const initial = z ? z.first : 0,
+          final = z ? arg : f.reading;
+        const optics = z
+          ? compareReadings(
+              initial,
+              final,
+              z.start,
+              scaleLevel(f),
+              z.eye,
+              l.eye,
+            )
+          : null;
+        const result = rounded(
+          hardness(0.01, delivered({ initial, final }), f.aliquot),
+          3,
+        );
         const trace = {
           kind: f.kind,
           rig: l.rig,
           aliquot: f.aliquot,
           water: f.water,
-          initial: 0,
-          final: f.reading,
+          initial,
+          final,
+          ...(optics ? { optics } : {}),
           unit: "mg/L as CaCO3",
           result,
           colour: color(s),
@@ -383,7 +472,29 @@ export function review(s) {
   const series = l.results.filter((m) => m.rig === l.rig);
   const qc = series.filter((m) => m.kind === "control").at(-1);
   const samples = series.filter((m) => m.kind === "sample").slice(-2);
-  const qPass = qc && qc.end && Math.abs(qc.result / 200.18 - 1) <= 0.03;
+  const qPass = passedQC(qc);
+  const used = [qc, ...samples].filter(Boolean);
+  const optical = used.filter((m) => m.optics);
+  const alignment = optical.filter((m) => !m.optics.aligned);
+  const readingErrors = optical.filter((m) => !m.optics.accurate);
+  if (alignment.length)
+    add(
+      "eyeLevel",
+      "stop",
+      alignment.map((m) => m.id),
+    );
+  if (readingErrors.length)
+    add(
+      "readingError",
+      "stop",
+      readingErrors.map((m) => m.id),
+    );
+  if (optical.length && optical.every(readable))
+    add(
+      "readingOK",
+      "ok",
+      optical.map((m) => m.id),
+    );
   if (qc) add(qPass ? "qcPass" : "qcFail", qPass ? "ok" : "stop", [qc.id]);
   const bad = l.results.filter((m) => !m.end);
   if (bad.length)
@@ -394,19 +505,19 @@ export function review(s) {
     );
   const faulty = l.results.find(
     (m) =>
-      m.rig === 1 && m.kind === "control" && m.end && s.hidden.factor !== 1,
+      m.rig === 1 &&
+      m.kind === "control" &&
+      m.end &&
+      readable(m) &&
+      s.hidden.factor !== 1,
   );
   if (faulty)
     add("rigFault", "system", [
       faulty.id,
       ...ev.filter((e) => e.type === "replace").map((e) => e.id),
     ]);
-  const ids = samples.map((m) => m.id),
-    mean =
-      samples.length === 2 ? (samples[0].result + samples[1].result) / 2 : null;
-  const agree =
-    mean != null &&
-    Math.abs(samples[0].result - samples[1].result) / mean <= 0.02;
+  const ids = samples.map((m) => m.id);
+  const { mean, agree, rpd } = pairStats(samples);
   if (mean != null)
     add(agree ? "agree" : "disagree", agree ? "ok" : "stop", ids);
   if (samples.length && !samples.every((m) => m.accepted))
@@ -431,7 +542,7 @@ export function review(s) {
     identity &&
     qcFirst &&
     agree &&
-    samples.every((m) => m.end && m.accepted)
+    samples.every((m) => m.end && m.accepted && readable(m))
   );
   const safe = !risky.length;
   // Safety violations are never erased by a good numerical result.
@@ -440,6 +551,7 @@ export function review(s) {
     safe,
     release: valid && safe,
     mean: mean == null ? null : rounded(mean, 2),
+    rpd: rpd == null ? null : rounded(rpd, 3),
     messages,
     refs: [
       s.intakeEvent,
@@ -532,7 +644,7 @@ export function professional(s) {
 }
 export function restore(raw) {
   const s = JSON.parse(raw);
-  const legacy = ["0.1.0", "0.2.0"].includes(s.version);
+  const legacy = ["0.1.0", "0.2.0", "0.3.0"].includes(s.version);
   if (s.schema !== schema || (!legacy && s.version !== version))
     throw Error("schema");
   const w = s.world;
@@ -627,6 +739,32 @@ export function restore(raw) {
     (s.intakeEvent && s.events[s.intakeEvent - 1]?.after?.status !== s.intake)
   )
     invalid();
+  const z = f.optical;
+  if (
+    (s.lab.step !== undefined && !steps.includes(s.lab.step)) ||
+    (s.lab.manual !== undefined && typeof s.lab.manual !== "boolean") ||
+    (s.lab.manual && !eyeOK(s.lab.eye)) ||
+    !!z !== !!(s.lab.manual && f.kind)
+  )
+    invalid();
+  if (z) {
+    const spec = f.history.map((id) => s.events[id - 1]);
+    const first = spec.find((e) => e.type === "initial");
+    if (
+      !spec.length ||
+      spec[0].type !== f.kind ||
+      z.start !== origin(s.seed, spec[0].id) ||
+      scaleLevel(f) > 50 ||
+      (z.first == null
+        ? z.first !== null || z.eye !== null || !!first || f.reading !== 0
+        : !onScale(z.first) ||
+          z.first >= 50 ||
+          !eyeOK(z.eye) ||
+          first?.after.entered !== z.first ||
+          first?.after.eye !== z.eye)
+    )
+      invalid();
+  }
   for (const m of s.lab.results)
     if (
       !["control", "sample"].includes(m.kind) ||
@@ -636,7 +774,8 @@ export function restore(raw) {
       m.final > 50 ||
       ![1, 2].includes(m.rig) ||
       s.events[m.id - 1]?.type !== "measure" ||
-      m.result !== rounded(hardness(0.01, m.final, m.aliquot), 3)
+      !validOptics(m, s.events, s.seed) ||
+      m.result !== rounded(hardness(0.01, delivered(m), m.aliquot), 3)
     )
       invalid();
   for (const d of s.decisions)
@@ -650,6 +789,8 @@ export function restore(raw) {
           m.refs.every(validRef) &&
           ["warn", "stop", "ok", "system"].includes(m.level),
       ) ||
+      (d.rpd != null &&
+        (!Number.isFinite(d.rpd) || d.rpd < 0 || d.rpd > 200)) ||
       (d.mean !== null && !Number.isFinite(d.mean))
     )
       invalid();

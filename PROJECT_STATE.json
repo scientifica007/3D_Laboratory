@@ -1,7 +1,7 @@
 {
   "project": "VIRTULAB 3D",
   "title": "Virtual Analytical Laboratory",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "date": "2026-12-18",
   "priorVersions": [
     {
@@ -13,12 +13,17 @@
       "version": "0.2.0",
       "branch": "dev/virtulab-v0.2.0",
       "commit": "05e316034255213660708e7aa82a6f6a4209b8e7"
+    },
+    {
+      "version": "0.3.0",
+      "branch": "dev/virtulab-v0.3.0",
+      "commit": "acd9bcf6b1b45d7b2e060fa75a6c69bf165490bc"
     }
   ],
   "schema": 1,
   "repository": {
     "url": "https://github.com/scientifica007/3D_Laboratory",
-    "branch": "dev/virtulab-v0.3.0",
+    "branch": "dev/virtulab-v0.4.0",
     "mainAtStart": "e3926f8e900576872cc62349cf0eb1cafbb7cdc5",
     "merged": false,
     "sitePublishedByRelease": false
@@ -26,7 +31,7 @@
   "runtime": {
     "entry": "index.html",
     "offline": true,
-    "sha256": "e724c76d917247a0b6de251d1270a0deb7a93892986ec4c558cb56e1a00fa0a5",
+    "sha256": "a315c57e28b54165a89c5e4a98629aa4286b7fe2b52970e2f8169c7fb9a2f42d",
     "requires": "WebGL 2",
     "languages": [
       "ar",
@@ -52,7 +57,9 @@
     "ui": "map, controls, localised judgements",
     "bench": "CHM-B01: TH-01 plus independent DIL-01 and VOL-01 arithmetic practice",
     "audit": "Bounded interaction details, activity validation, sequence merging, summaries and decision-time evidence",
-    "replay": "Offline, read-only, filtered timeline with positions and colour transitions"
+    "replay": "Offline, read-only, filtered timeline with positions and colour transitions",
+    "meter": "Scale readings, training tolerance, progress and RPD",
+    "burette": "Interactive SVG meniscus and reading comparison"
   },
   "readiness": {
     "world": "walkable prototype",
@@ -86,18 +93,19 @@
       "AI-0 local rules",
       "AI-1 user-controlled export"
     ],
-    "persistence": "One local session. Full backup v0.1.0, v0.2.0 and v0.3.0, schema 1",
+    "persistence": "One local session. Full backup v0.1.0, v0.2.0, v0.3.0 and v0.4.0, schema 1",
     "QMS": "future",
     "accreditation": "future",
     "LIMS": "partial, one order",
     "otherMethods": "DIL-01 and VOL-01: computational exercises only",
     "proximity": "3.42 m, local area and line of sight, two-sided door control",
     "review": "Read-only activity or backup. No 3D reconstruction or intent inference",
-    "dispense": "Single or held 0.05 mL steps. No automatic stop on colour change"
+    "dispense": "Single or held 0.05, 0.10, 0.50 mL pulses. No automatic stop on colour change",
+    "burette": "Automatic default or manual start and end. Optical and alignment checks. Educational limits only"
   },
   "tests": {
     "unit": {
-      "passed": 58,
+      "passed": 73,
       "failed": 0,
       "log": "evidence/unit-tests.txt"
     },
@@ -105,24 +113,24 @@
     "performanceGoalMetInTest": false,
     "firefox": {
       "version": "153.0",
-      "passed": 67,
+      "passed": 79,
       "errors": [],
       "offline": true,
       "benchFPS": {
-        "balanced": 20.82,
-        "low": 35.05
+        "balanced": 19.78,
+        "low": 37.26
       },
       "log": "evidence/firefox.json",
       "externalRequests": 0
     },
     "chromium": {
       "version": "141.0.7390.0",
-      "passed": 67,
+      "passed": 79,
       "errors": [],
       "offline": true,
       "benchFPS": {
-        "balanced": 4.49,
-        "low": 7.78
+        "balanced": 4.5,
+        "low": 7.3
       },
       "log": "evidence/chromium.json",
       "externalRequests": 0
@@ -135,16 +143,16 @@
   "handoff": "HANDOVER.md",
   "roadmap": "ROADMAP.md",
   "pending": [
-    "Field review of v0.3.0 diagnostics, interaction traces and confidence labels",
+    "Field review of v0.4.0 diagnostics, scale readability and transfer to independent practice",
     "Scientific procedure and performance validation",
-    "Uncertainty, volumetric readings and QC extension",
+    "Uncertainty model, independent volume calculation and QC extension",
     "T06 and LATS",
     "Independent risk review for future wings"
   ],
   "priorities": [
     "Check real hardware diagnostics",
     "Improve motion rendering",
-    "Manual burette readings and separate error attribution",
+    "Compare manual and automatic training evidence and validate progress cues",
     "Keep evidence and regression tests"
   ],
   "governance": {

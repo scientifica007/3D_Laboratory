@@ -1,3 +1,5 @@
+import { readingNote } from "./burette.mjs";
+import { delivered } from "./meter.mjs";
 import {
   observed,
   atDecision,
@@ -8,6 +10,10 @@ import {
 import { esc, b, field, planSvg, rules } from "./ui.mjs";
 import { zones } from "./plan.mjs";
 const names = {
+  meter: ["نمط قراءة السحاحة", "Mode de lecture", "Reading mode"],
+  initial: ["قراءة البداية", "Lecture initiale", "Initial reading"],
+  aim: ["ضبط مستوى النظر", "Hauteur de l’œil", "Eye position"],
+  valve: ["خطوة الصنبور", "Pas du robinet", "Valve increment"],
   start: ["بدء الجلسة", "Début", "Session start"],
   help: ["فتح الدليل", "Guide", "Guide"],
   replace: [
@@ -49,6 +55,16 @@ const names = {
 };
 export function refusalMessages(lang) {
   const map = {
+    startMissing: lang(
+      "ثبّت قراءة البداية قبل الصب.",
+      "Valider la lecture initiale avant le dosage.",
+      "Record the initial reading before dosing.",
+    ),
+    scale: lang(
+      "أدخل قراءة من 0 إلى 50 مل بمنزلتين عشريتين كحد أقصى. يجب أن تتجاوز النهاية البداية.",
+      "Saisir 0 à 50 mL (deux décimales max). Fin supérieure au départ.",
+      "Enter 0–50 mL with up to two decimals. End must exceed start.",
+    ),
     needSample: lang(
       "انقل العينة إلى طاولة CHM أولًا.",
       "Déposer le flacon sur CHM.",
@@ -282,7 +298,7 @@ export function mountReplay(host, source, n = 0, external = false) {
     kpi(doses.length, lang("إضافات", "Ajouts", "Doses")) +
     kpi(sum.tally.measure || 0, lang("قراءات", "Mesures", "Readings")) +
     kpi(
-      d.version === "0.3.0" ? sum.attempts.length : "—",
+      ["0.3.0", "0.4.0"].includes(d.version) ? sum.attempts.length : "—",
       lang(
         "محاولات مرفوضة مسجّلة",
         "Refus enregistrés",
@@ -333,7 +349,7 @@ export function mountReplay(host, source, n = 0, external = false) {
       "Positions observées. La durée inclut les pauses. Aucune intention déduite.",
       "Observed positions only. Pauses are included. No intent is inferred.",
     ) +
-    (d.trace && d.version === "0.3.0"
+    (d.trace && ["0.3.0", "0.4.0"].includes(d.version)
       ? " · " +
         b(d.trace.rows.length + " T") +
         (d.trace.dropped
@@ -415,7 +431,19 @@ export function mountReplay(host, source, n = 0, external = false) {
         '"></span>' +
         b(delta.colour);
     if (e.type === "measure")
-      detail = field(b(delta.final + " mL"), b(delta.result + " mg/L"));
+      detail =
+        field(
+          b("ΔV " + delivered(delta).toFixed(2) + " mL"),
+          b(delta.result + " mg/L"),
+        ) + readingNote(delta, lang);
+    if (e.type === "initial") detail = field("V₁", b(delta.entered + " mL"));
+    if (e.type === "valve") detail = field("Δ", b(delta.step + " mL"));
+    if (e.type === "meter")
+      detail = delta.manual
+        ? lang("يدوية", "Manuelle", "Manual")
+        : lang("آلية", "Auto", "Auto");
+    if (e.type === "aim")
+      detail = field(lang("المستوى", "Niveau", "Level"), b(delta.eye));
     if (e.type === "exercise")
       detail =
         field(b(e.target), b(delta.expected + " " + delta.unit)) +
@@ -448,6 +476,12 @@ export function mountReplay(host, source, n = 0, external = false) {
           lang("الثقة", "Confiance", "Confidence"),
           b(dec.confidence + " %"),
         ) +
+        (Number.isFinite(dec.rpd)
+          ? field(
+              lang("الفرق النسبي", "Écart relatif", "Relative difference"),
+              b(dec.rpd.toFixed(2) + " %"),
+            )
+          : "") +
         decisionEvidence(dec, d.events, lang) +
         '<div class="rp-verdict">' +
         esc(L(rules[dec.verdict]) || dec.verdict) +
@@ -534,6 +568,7 @@ export function mountReplay(host, source, n = 0, external = false) {
                 ? [
                     "decision",
                     "measure",
+                    "initial",
                     "exercise",
                     "control",
                     "empty",

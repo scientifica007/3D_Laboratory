@@ -1,3 +1,11 @@
+import {
+  modeBar,
+  benchStatus,
+  instrument,
+  valveButtons,
+  readingNote,
+} from "./burette.mjs";
+import { delivered, parseLevel } from "./meter.mjs";
 import { trace, observed } from "./audit.mjs";
 import { decisionEvidence, mountReplay, refusalMessages } from "./replay.mjs";
 import { methods, tabs, exercise, practice, example } from "./bench.mjs";
@@ -458,7 +466,11 @@ function display(title, body, ico = "items", wide = false, keep = false) {
   held.clear();
   look = null;
   panel.hidden = $("veil").hidden = false;
-  panel.className = wide ? "wide" : "";
+  panel.className = wide
+    ? "wide"
+    : body.includes('class="scope')
+      ? "opticalPanel"
+      : "";
   $("veil").className =
     pane === "lab" && atBench() && method === "TH-01" ? "macro" : "";
   panel.innerHTML =
@@ -906,12 +918,12 @@ function results() {
         "No measurements recorded.",
       ),
     );
-  return `<table><thead><tr><th>ID</th><th>${w.sample}</th><th>V₀ mL</th><th>EDTA mL</th><th>mg/L</th></tr></thead><tbody>${l.results
+  return `<table><thead><tr><th>ID</th><th>${w.sample}</th><th>V₀ mL</th><th>ΔV mL</th><th>mg/L</th></tr></thead><tbody>${l.results
     .slice()
     .reverse()
     .map(
       (m) =>
-        `<tr><td>${b("E" + m.id)}</td><td>${esc(w[m.kind] || m.kind)} ${b("B" + m.rig)}</td><td>${m.aliquot}</td><td>${m.final.toFixed(2)}</td><td>${m.result.toFixed(2)}</td></tr>`,
+        `<tr><td>${b("E" + m.id)}</td><td>${esc(w[m.kind] || m.kind)} ${b("B" + m.rig)}</td><td>${m.aliquot}</td><td>${delivered(m).toFixed(2)}</td><td>${m.result.toFixed(2)}</td></tr>`,
     )
     .join("")}</tbody></table>`;
 }
@@ -950,9 +962,9 @@ function guide() {
     "</li></ol>" +
     small(
       lang(
-        "حدود التمرين تعليمية. يُفترض مشعر فعّال ومنظّم مناسب وحجم ابتدائي مقروء عند الصفر لكل تجربة، ولا تُحاكى المتداخلات.",
-        "Limites pédagogiques. Indicateur fonctionnel, tampon adapté, départ à zéro, sans interférences.",
-        "Training limits. Effective indicator and buffer, zero start, no interferences.",
+        "حدود التمرين تعليمية. يُفترض مشعر فعّال ومنظّم مناسب وتبدأ القراءة الآلية فقط من الصفر، ولا تُحاكى المتداخلات.",
+        "Limites pédagogiques. Indicateur fonctionnel, tampon adapté, zéro en automatique, sans interférences.",
+        "Training limits. Effective indicator and buffer, zero start in auto mode, no interferences.",
       ),
     )
   );
@@ -1004,10 +1016,20 @@ function labView() {
   if (method !== "TH-01")
     return switcher + practice(method, lang, practiceInputs, practiceResult);
   const tag = (v, t) => (v ? "✓ " + t : t);
+  const readout = l.manual
+    ? f.recorded
+      ? "ΔV " + delivered(l.results.at(-1)).toFixed(2) + " mL"
+      : f.optical?.first != null
+        ? "V₂ · —"
+        : "V₁ · —"
+    : f.reading.toFixed(2) + " mL";
   return (
     switcher +
+    modeBar(s, lang) +
+    benchStatus(s, lang) +
+    (l.manual ? '<div class="meterGrid"><div class="meterTools">' : "") +
     `<div class="measure"><div class="row"><span>${b("EDTA · 0.01000 mol/L")}</span>${badge("B" + l.rig + " · 50 mL")}</div>
- <div class="row"><strong dir="ltr">${f.reading.toFixed(2)} mL</strong><span><i class="dot" style="background:${colors[c]}"></i>${cname[c]}</span></div>
+ <div class="row"><strong dir="ltr">${readout}</strong><span><i class="dot" style="background:${colors[c]}"></i>${cname[c]}</span></div>
  <div class="row"><small>${f.kind ? w[f.kind] + " · " + b(f.aliquot + " mL") : "TH–01"}</small><small>${f.mixed ? lang("التحريك يعمل", "Agitation active", "Stirring on") : lang("التحريك متوقف", "Agitation arrêtée", "Stirring off")}</small></div></div>` +
     flex(
       btn(
@@ -1068,26 +1090,23 @@ function labView() {
     [5, 1, 0.5, 0.1, 0.05]
       .map((v) => btn("op:dose:" + v, "+ " + v, "primary"))
       .join("") +
-    '</div><button type="button" id="holdflow" class="holdflow">' +
-    lang(
-      "اضغط باستمرار للإضافة التدريجية",
-      "Maintenir pour ajouter",
-      "Hold to dispense",
-    ) +
-    " · " +
-    b("0.05 mL") +
-    "</button>" +
-    small(
-      lang(
-        "حرّر الزر للإيقاف. يتغيّر اللون أثناء الإضافة ولا يتوقف الصب تلقائيًا عند تغيّره.",
-        "Relâcher pour arrêter. Le virage ne coupe pas le débit.",
-        "Release to stop. Colour changes do not stop dispensing.",
-      ),
-    ) +
+    "</div>" +
+    valveButtons(s, lang) +
     flex(
-      btn("op:measure", w.measure, f.recorded ? "soft" : "primary", "journal"),
-      btn("op:empty", w.empty),
+      ...(l.manual
+        ? []
+        : [
+            btn(
+              "op:measure",
+              w.measure,
+              f.recorded ? "soft" : "primary",
+              "journal",
+            ),
+          ]),
+      btn("op:empty", w.empty, f.recorded ? "primary" : ""),
+      btn("op:water", tag(f.water, w.water + " " + b("+25 mL"))),
     ) +
+    (l.manual ? "</div>" + instrument(s, lang) + "</div>" : "") +
     (f.recorded
       ? note(
           b(l.results.at(-1).result.toFixed(2) + " mg/L · CaCO₃") +
@@ -1104,10 +1123,7 @@ function labView() {
       "Dilution, burette and stock",
     ) +
     "</summary>" +
-    flex(
-      btn("op:water", tag(f.water, w.water + " +25 mL")),
-      btn("op:replace", w.replace),
-    ) +
+    flex(btn("op:replace", w.replace)) +
     card(
       Object.entries(l.stock)
         .filter(([k]) => k !== "edta")
@@ -1118,9 +1134,9 @@ function labView() {
     "</details>" +
     small(
       lang(
-        "يفترض النموذج التعبئة إلى الصفر قبل كل تجربة. ينقل التفريغ محتوى الدورق إلى النفايات الافتراضية.",
-        "Mise à zéro automatique. Vidange vers les déchets simulés.",
-        "Auto zero before each run. Emptying transfers the contents to virtual waste.",
+        "في الوضع الآلي يبدأ التدريج من الصفر. في اليدوي اقرأ البداية والنهاية وفرق الحجم. ينقل التفريغ محتوى الدورق إلى النفايات الافتراضية.",
+        "Zéro en automatique. En manuel, relever les deux lectures. Vidange vers les déchets simulés.",
+        "Auto starts at zero. In manual mode read both levels. Emptying transfers the contents to virtual waste.",
       ),
     )
   );
@@ -1237,7 +1253,7 @@ function reportView(decision) {
                 "E" +
                   m.id +
                   " · " +
-                  m.final.toFixed(2) +
+                  delivered(m).toFixed(2) +
                   " / " +
                   m.aliquot +
                   " mL",
@@ -1255,6 +1271,27 @@ function reportView(decision) {
         small(b("TH = 100090 × C(EDTA) × ΔV / V₀")),
     ) +
     decisionEvidence(d, s.events, lang) +
+    (Number.isFinite(d.rpd)
+      ? field(
+          lang(
+            "الفرق النسبي بين القياسين",
+            "Écart relatif",
+            "Relative difference",
+          ),
+          b(d.rpd.toFixed(2) + " %"),
+        )
+      : "") +
+    (values.some((m) => m.optics)
+      ? '<div class="readingPair">' +
+        values
+          .map((m) =>
+            m.optics
+              ? "<div>" + b("E" + m.id) + readingNote(m, lang) + "</div>"
+              : "",
+          )
+          .join("") +
+        "</div>"
+      : "") +
     (e.after.memo ? card(esc(e.after.memo)) : "") +
     (d.confidence >= 85 && d.verdict === "unsupported"
       ? note(
@@ -1347,16 +1384,18 @@ function journalView() {
           b(
             (
               250 -
-              l.results.reduce((n, m) => n + m.final, 0) -
-              (l.flask.recorded ? 0 : l.flask.reading)
+              s.events.reduce(
+                (n, e) => n + (e.type === "dose" ? e.after.amount : 0),
+                0,
+              )
             ).toFixed(2) + " mL*",
           ),
         ) +
         small(
           lang(
-            "* رصيد دفتري من القراءات. الجرد الفعلي في النسخة الاحتياطية.",
-            "* Solde selon les lectures.",
-            "* Balance per readings.",
+            "* رصيد دفتري محسوب من خطوات الإضافة الاسمية بما فيها المحاولات المفرغة. الجرد الفعلي في النسخة الاحتياطية.",
+            "* Solde selon les volumes nominaux versés.",
+            "* Balance based on all nominal additions.",
           ),
         ),
     ) +
@@ -1818,6 +1857,12 @@ function rejected(action, reason, params = {}) {
 }
 function opError(e) {
   const map = refusalMessages(lang);
+  if (e.message === "clearFirst" && s.lab.flask.recorded)
+    map.clearFirst = lang(
+      "سُجّلت القراءة. أفرغ الدورق قبل أي إضافة أو قياس آخر.",
+      "Mesure enregistrée. Vider avant tout ajout ou mesure.",
+      "Reading saved. Empty before adding or measuring again.",
+    );
   if (!map[e.message]) fail(e);
   post(map[e.message] || e.message, true);
 }
@@ -1827,8 +1872,11 @@ let flow = null;
 function stopFlow(refresh = true) {
   if (!flow) return;
   clearTimeout(flow.timer);
+  const step = flow.step;
   flow = null;
-  trace(s, "release", "dose");
+  g.turnValve(0);
+  dirty = true;
+  trace(s, "release", "dose." + step);
   save();
   if (refresh && pane === "lab" && method === "TH-01") open("lab", true);
 }
@@ -1845,9 +1893,11 @@ function pulse() {
     return;
   }
   try {
-    operate(s, "dose", 0.05, "hold");
+    operate(s, "dose", flow.step, "hold");
+    $("toast").hidden = true;
+    g.turnValve(flow.step);
   } catch (e) {
-    rejected("dose", e.message, { amount: 0.05 });
+    rejected("dose", e.message, { amount: flow.step, input: "hold" });
     stopFlow();
     opError(e);
     return;
@@ -1858,6 +1908,8 @@ function pulse() {
   $("content")
     .querySelector(".measure")
     .replaceWith(t.content.querySelector(".measure"));
+  const glass = $("content").querySelector("[data-lens]");
+  if (glass) glass.replaceWith(t.content.querySelector("[data-lens]"));
   flow.timer = setTimeout(pulse, flow.first ? 390 : 170);
   flow.first = false;
 }
@@ -1865,12 +1917,17 @@ document.addEventListener("pointerdown", (e) => {
   const button = e.target.closest("#holdflow");
   if (!button || flow || !e.isPrimary || e.button !== 0) return;
   e.preventDefault();
-  flow = { button, pointer: e.pointerId, first: true };
+  flow = {
+    button,
+    pointer: e.pointerId,
+    first: true,
+    step: s.lab.step || 0.05,
+  };
   button.dataset.on = "1";
   try {
     button.setPointerCapture(e.pointerId);
   } catch {}
-  trace(s, "hold", "dose");
+  trace(s, "hold", "dose." + flow.step);
   pulse();
 });
 for (const k of ["pointerup", "pointercancel", "lostpointercapture"])
@@ -2009,16 +2066,29 @@ function act(keyName) {
       return togglePPE();
     case "op": {
       const expanded = $("content").querySelector("details[open]");
+      const reading = k === "initial" || (k === "measure" && s.lab.manual);
+      const arg = reading
+        ? parseLevel($("scaleInput")?.value ?? "")
+        : v
+          ? Number(v)
+          : undefined;
+      const draft = $("scaleInput")?.value;
       try {
-        operate(s, k, v ? Number(v) : undefined);
+        operate(s, k, arg);
+        $("toast").hidden = true;
       } catch (e) {
-        rejected(k, e.message, { amount: v ? Number(v) : null });
+        rejected(
+          k,
+          e.message,
+          reading ? { entered: arg ?? null } : { amount: arg ?? null },
+        );
         opError(e);
         return;
       }
       update();
       open("lab", true);
       if (expanded) $("content").querySelector("details").open = true;
+      if (draft && !reading && $("scaleInput")) $("scaleInput").value = draft;
       return;
     }
     case "decide":
@@ -2135,7 +2205,7 @@ function act(keyName) {
 }
 document.addEventListener("click", (e) => {
   if (e.detail === 0 && e.target.closest("#holdflow"))
-    return act("op:dose:0.05");
+    return act("op:dose:" + (s.lab.step || 0.05));
   let a = e.target.closest("[data-act]");
   if (a) act(a.dataset.act);
 });
@@ -2276,6 +2346,12 @@ const shortcuts = {
 window.addEventListener("keydown", (e) => {
   if (e.ctrlKey || e.altKey || e.metaKey || !g) return;
   const c = e.code;
+  if (c === "Enter" && e.target.id === "scaleInput" && !e.repeat) {
+    e.preventDefault();
+    return act(
+      s.lab.flask.optical?.first == null ? "op:initial" : "op:measure",
+    );
+  }
   if (remap) {
     if (c === "Escape") {
       remap = "";
