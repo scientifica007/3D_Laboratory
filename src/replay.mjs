@@ -11,6 +11,7 @@ import { esc, b, field, planSvg, rules } from "./ui.mjs";
 import { zones } from "./plan.mjs";
 const names = {
   meter: ["نمط قراءة السحاحة", "Mode de lecture", "Reading mode"],
+  linkRecord: ["مطابقة الوثائق", "Vérification du dossier", "Record check"],
   initial: ["قراءة البداية", "Lecture initiale", "Initial reading"],
   aim: ["ضبط مستوى النظر", "Hauteur de l’œil", "Eye position"],
   valve: ["خطوة الصنبور", "Pas du robinet", "Valve increment"],
@@ -55,6 +56,11 @@ const names = {
 };
 export function refusalMessages(lang) {
   const map = {
+    volumeError: lang(
+      "راجع فرق الحجم. اطرح البداية من النهاية إلى منزلتين، أو اترك خانة الفرق فارغة للحساب الآلي.",
+      "Vérifier le volume. Fin moins début, ou laisser vide pour le calcul automatique.",
+      "Check volume. Subtract start from end, or leave blank for auto.",
+    ),
     startMissing: lang(
       "ثبّت قراءة البداية قبل الصب.",
       "Valider la lecture initiale avant le dosage.",
@@ -298,7 +304,9 @@ export function mountReplay(host, source, n = 0, external = false) {
     kpi(doses.length, lang("إضافات", "Ajouts", "Doses")) +
     kpi(sum.tally.measure || 0, lang("قراءات", "Mesures", "Readings")) +
     kpi(
-      ["0.3.0", "0.4.0"].includes(d.version) ? sum.attempts.length : "—",
+      ["0.3.0", "0.4.0", "0.5.0"].includes(d.version)
+        ? sum.attempts.length
+        : "—",
       lang(
         "محاولات مرفوضة مسجّلة",
         "Refus enregistrés",
@@ -349,7 +357,7 @@ export function mountReplay(host, source, n = 0, external = false) {
       "Positions observées. La durée inclut les pauses. Aucune intention déduite.",
       "Observed positions only. Pauses are included. No intent is inferred.",
     ) +
-    (d.trace && ["0.3.0", "0.4.0"].includes(d.version)
+    (d.trace && ["0.3.0", "0.4.0", "0.5.0"].includes(d.version)
       ? " · " +
         b(d.trace.rows.length + " T") +
         (d.trace.dropped
@@ -436,6 +444,16 @@ export function mountReplay(host, source, n = 0, external = false) {
           b("ΔV " + delivered(delta).toFixed(2) + " mL"),
           b(delta.result + " mg/L"),
         ) + readingNote(delta, lang);
+    if (e.type === "linkRecord")
+      detail = field(
+        b(delta.code),
+        b("B" + delta.rig + " · " + (delta.match ? "✓" : "×")),
+      );
+    if (e.type === "measure" && delta.calculated !== undefined)
+      detail += field(
+        lang("حساب مستقل", "Calcul autonome", "Own calculation"),
+        b(delta.calculated + " mL"),
+      );
     if (e.type === "initial") detail = field("V₁", b(delta.entered + " mL"));
     if (e.type === "valve") detail = field("Δ", b(delta.step + " mL"));
     if (e.type === "meter")

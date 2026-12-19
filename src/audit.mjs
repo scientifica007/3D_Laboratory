@@ -149,6 +149,12 @@ export function summarize(events) {
         final: e.after.final,
         ...e.after.optics,
       })),
+    volumeChecks: events
+      .filter((e) => e.type === "measure" && e.after.calculated !== undefined)
+      .map((e) => ({ id: e.id, ml: e.after.calculated })),
+    documentChecks: events
+      .filter((e) => e.type === "linkRecord")
+      .map((e) => ({ id: e.id, ...e.after })),
     heldIncrements: events.filter(
       (e) => e.type === "dose" && e.after.input === "hold",
     ).length,
@@ -206,7 +212,7 @@ export function validateActivity(d) {
   if (
     !d ||
     d.schema !== 1 ||
-    !["0.1.0", "0.2.0", "0.3.0", "0.4.0"].includes(d.version) ||
+    !["0.1.0", "0.2.0", "0.3.0", "0.4.0", "0.5.0"].includes(d.version) ||
     !Array.isArray(d.events) ||
     !d.events.length ||
     d.events.length > 50000 ||

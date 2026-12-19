@@ -5,6 +5,11 @@ export function benchStatus(s, t) {
   const p = progress(s),
     f = s.lab.flask;
   const messages = {
+    file: t(
+      "طابق وثيقة الجهاز قبل الضبط.",
+      "Vérifier la fiche avant le contrôle.",
+      "Link the record before QC.",
+    ),
     intake: t(
       "افحص الهوية وسجّل القبول في الاستقبال.",
       "Vérifier et accepter la réception.",
@@ -292,6 +297,12 @@ export function instrument(s, t) {
     return (
       '<aside class="scope">' +
       readingNote(m, t) +
+      (m.calculated === undefined
+        ? ""
+        : field(
+            t("حسابي", "Mon calcul", "Mine"),
+            b(m.calculated.toFixed(2) + " mL ✓"),
+          )) +
       "<p>" +
       field("TH", b(m.result.toFixed(2) + " mg/L")) +
       "</p>" +
@@ -347,6 +358,15 @@ export function instrument(s, t) {
     " · " +
     b("mL") +
     '</label><input id="scaleInput" dir="ltr" inputmode="decimal" autocomplete="off" placeholder="0.00" maxlength="6">' +
+    (first
+      ? ""
+      : '<label for="volumeInput">' +
+        t(
+          "حسابي للفرق (اختياري)",
+          "Mon calcul (facultatif)",
+          "My difference (optional)",
+        ) +
+        '</label><input id="volumeInput" dir="ltr" inputmode="decimal" autocomplete="off" placeholder="V₂ − V₁ · mL" maxlength="6">') +
     btn(
       first ? "op:initial" : "op:measure",
       first

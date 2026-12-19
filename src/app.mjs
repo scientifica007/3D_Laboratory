@@ -1,4 +1,18 @@
 import {
+  storageKey,
+  cases,
+  makeCase,
+  freshRound,
+  readRound,
+  packet,
+  preflight,
+  nextCase,
+  remember,
+  overview,
+  dock,
+} from "./round.mjs";
+import { clearanceView, recordsView } from "./clearance.mjs";
+import {
   modeBar,
   benchStatus,
   instrument,
@@ -21,10 +35,10 @@ import {
   objects,
   routes,
   blocked,
-  touches,
   move,
 } from "./plan.mjs";
 import {
+  toggleBarrier,
   newState,
   record,
   carry,
@@ -70,6 +84,7 @@ const defaults = {
   mouse: 0.003,
   fov: 64,
   quality: 1,
+  motionScale: true,
   step: false,
   static: false,
   fps: false,
@@ -124,6 +139,8 @@ let g,
   layers = [],
   lastSave = 0,
   wasMoving = false,
+  lastDrag = -Infinity,
+  fastView = false,
   initial,
   backupError = false;
 const lang = (ar, fr, en) => [ar, fr, en][cfg.lang] || ar;
@@ -150,6 +167,10 @@ function fail(e) {
 window.addEventListener("error", (e) => fail(e.error || e.message));
 window.addEventListener("unhandledrejection", (e) => fail(e.reason));
 function save() {
+  if (home) {
+    lastSave = performance.now();
+    return;
+  }
   if (!stored) return;
   try {
     localStorage.setItem(key, JSON.stringify(s));
@@ -369,6 +390,15 @@ function top() {
     .join("");
 }
 function menu() {
+  $("tourStart").innerHTML = home
+    ? ""
+    : btn(
+        "tour",
+        lang("جولة المراجعة", "Visite d’évaluation", "Review round"),
+        "",
+        "journal",
+      );
+  if (visit) $("roundDock").innerHTML = dock(visit, lang, cfg.lang);
   const w = words();
   document.documentElement.lang = ["ar", "fr", "en"][cfg.lang];
   document.documentElement.dir = cfg.lang ? "ltr" : "rtl";
@@ -448,6 +478,7 @@ function jump(id) {
   update();
 }
 function close() {
+  if (home && !visit) return leaveRound();
   if (flow) stopFlow(false);
   $("reviewRoot")?.disposeReplay?.();
   if (pane && pane !== "replay") trace(s, "leave", pane);
@@ -753,12 +784,7 @@ function interact(t, source = "use") {
   const { id, type } = t,
     w = s.world;
   if (type === "door" || type === "locker") {
-    if (
-      w.open[id] &&
-      g.walls.some(
-        (o) => o.door === id && touches(w.pose[0], w.pose[1], o, 0.36),
-      )
-    ) {
+    if (!toggleBarrier(s, g.walls, id)) {
       rejected("close", "threshold", { door: id });
       return post(
         lang(
@@ -769,9 +795,6 @@ function interact(t, source = "use") {
         true,
       );
     }
-    const prev = !!w.open[id];
-    w.open[id] = !prev;
-    record(s, prev ? "close" : "open", id, { open: prev }, { open: !prev });
     update();
     if (pane) open("items", true);
     return;
@@ -1026,6 +1049,7 @@ function labView() {
   return (
     switcher +
     modeBar(s, lang) +
+    clearanceView(s, lang) +
     benchStatus(s, lang) +
     (l.manual ? '<div class="meterGrid"><div class="meterTools">' : "") +
     `<div class="measure"><div class="row"><span>${b("EDTA · 0.01000 mol/L")}</span>${badge("B" + l.rig + " · 50 mL")}</div>
@@ -1485,6 +1509,14 @@ function scenarioView() {
             ),
           ],
           [
+            "T06",
+            lang(
+              "تأهيل منضدة تفتقر لوثيقة الجهاز",
+              "Dossier de la paillasse",
+              "Equipment evidence gap",
+            ),
+          ],
+          [
             "blind",
             lang("اختبار مجهول الحالة", "Épreuve à l’aveugle", "Blind trial"),
           ],
@@ -1586,6 +1618,14 @@ function settingsView() {
     ) +
     card(
       h(lang("راحة الحركة", "Confort", "Comfort")) +
+        check(
+          "motionScale",
+          lang(
+            "تخفيف دقة المشهد أثناء الحركة في الاقتصادي والمتوازن",
+            "Résolution réduite en mouvement (éco et équilibré)",
+            "Reduce resolution while moving (low and balanced)",
+          ),
+        ) +
         check(
           "static",
           lang(
@@ -1825,6 +1865,7 @@ function open(which, keep = false, trigger = "items") {
                   ),
               ),
       last: () => reportView(s.decisions.at(-1)),
+      documents: () => recordsView(s, lang),
       guide: () =>
         card(guide()) +
         flex(btn("lab", w.lab, "primary"), btn("intake", w.intake)),
@@ -1832,6 +1873,11 @@ function open(which, keep = false, trigger = "items") {
   display(
     w[which] ||
       {
+        documents: lang(
+          "ملف التجهيزات",
+          "Dossier des équipements",
+          "Equipment records",
+        ),
         guide: "TH–01 · EDTA",
         info: item,
         object: local(objects[item]),
@@ -1840,6 +1886,7 @@ function open(which, keep = false, trigger = "items") {
     view[which](),
     {
       intake: "report",
+      documents: "journal",
       guide: "lab",
       last: "report",
       diagnostics: "settings",
@@ -1950,10 +1997,249 @@ document.addEventListener("pointermove", (e) => {
       stopFlow();
   }
 });
+// The original session and settings stay untouched during the whole review.
+let home = null,
+  visit = null,
+  round,
+  compactRound = false,
+  roundStored = true;
+function persistRound() {
+  if (!round) return;
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(round));
+    roundStored = true;
+  } catch {
+    roundStored = false;
+  }
+}
+function snapshot(rating = null) {
+  if (!visit) return;
+  remember(round, visit, s, cfg.quality, frameWindows, rating);
+  persistRound();
+}
+function resetView() {
+  if (flow) stopFlow(false);
+  $("reviewRoot")?.disposeReplay?.();
+  pane = "";
+  remap = "";
+  look = null;
+  held.clear();
+  wasMoving = false;
+  panel.innerHTML = "";
+  panel.hidden = $("veil").hidden = $("toast").hidden = true;
+  document.body.classList.remove("inRound");
+  $("roundDock").innerHTML = "";
+}
+function homeRound() {
+  if (!home) {
+    if (!round)
+      try {
+        round = readRound(localStorage.getItem(storageKey));
+      } catch {
+        round = freshRound();
+        roundStored = false;
+      }
+    home = {
+      s,
+      cfg,
+      method,
+      item,
+      practiceInputs,
+      practiceResult,
+      frameLog,
+      frameWindows,
+      profile,
+      fps,
+      layers,
+      features: [...features],
+      notes: [...notes],
+    };
+    cfg = structuredClone(cfg);
+    features.clear();
+    notes.length = 0;
+  } else snapshot();
+  resetView();
+  visit = null;
+  s = newState();
+  method = "TH-01";
+  layers = [];
+  frameLog = [];
+  frameWindows = [];
+  profile = 0;
+  fps = 0;
+  lastLocation = where();
+  menu();
+  update(false);
+  round.preflight = preflight(g.walls, g.targets);
+  compactRound = false;
+  pane = "tour";
+  display(
+    lang("مراجعة مجمّعة", "Visite d’évaluation", "Review round"),
+    overview(round, lang, cfg.lang, roundStored),
+    "journal",
+    true,
+  );
+  panel.querySelector(".tourActions button")?.focus({ preventScroll: true });
+}
+function leaveRound() {
+  if (!home) return;
+  snapshot();
+  resetView();
+  ({
+    s,
+    cfg,
+    method,
+    item,
+    practiceInputs,
+    practiceResult,
+    frameLog,
+    frameWindows,
+    profile,
+    fps,
+    layers,
+  } = home);
+  features.clear();
+  home.features.forEach((v) => features.add(v));
+  notes.splice(0, notes.length, ...home.notes);
+  home = null;
+  visit = null;
+  lastLocation = where();
+  profile = 0;
+  fastView = false;
+  lastDrag = -Infinity;
+  g.resize(cfg);
+  menu();
+  update(false);
+  canvas.focus({ preventScroll: true });
+}
+function launchCase(i) {
+  if (!home || !cases[i] || round.preflight?.checks[i]?.ok === false) return;
+  snapshot();
+  resetView();
+  const entry = cases[i],
+    old = round.entries[entry.key];
+  visit = {
+    index: i,
+    note: old?.note || "",
+    previous: old ? (old.previousVisits || 0) + 1 : 0,
+    start: new Date().toISOString(),
+  };
+  s = makeCase(i);
+  lastLocation = where();
+  frameWindows = [];
+  frameLog = [];
+  profile = 0;
+  fps = 0;
+  method = entry.key === "transfer" ? "DIL-01" : "TH-01";
+  practiceInputs = method === "TH-01" ? [] : example(method);
+  practiceResult = null;
+  document.body.classList.add("inRound");
+  menu();
+  update(false);
+  if (entry.pane) {
+    open(entry.pane);
+    if (entry.key === "scale" && innerWidth > 640) {
+      const tools = panel.querySelector(".meterGrid");
+      $("content").scrollTop +=
+        tools.getBoundingClientRect().top -
+        $("content").getBoundingClientRect().top -
+        9;
+    }
+  } else canvas.focus({ preventScroll: true });
+}
+function reviewActions(a, k) {
+  if (a === "tour") return homeRound();
+  if (!home) return;
+  if (a === "tourExit") return leaveRound();
+  if (a === "shortTour") {
+    compactRound = true;
+    return launchCase(nextCase(round, -1, true));
+  }
+  if (a === "pilot") return launchCase(+k);
+  if (a === "tourReset") {
+    if (
+      !confirm(
+        lang(
+          "بدء جولة جديدة يمسح تقييمات الجولة الحالية فقط. هل حفظت ما تحتاج إليه؟",
+          "Effacer uniquement les avis de la visite actuelle ?",
+          "Clear only this round's reviews?",
+        ),
+      )
+    )
+      return;
+    round = freshRound();
+    persistRound();
+    return homeRound();
+  }
+  if (a === "tourNote" && visit) {
+    const note = $("tourNotes");
+    note.hidden = !note.hidden;
+    if (!note.hidden) $("tourText").focus();
+    else {
+      snapshot();
+      canvas.focus({ preventScroll: true });
+    }
+  }
+  if (a === "rate" && visit) {
+    const i = visit.index;
+    snapshot(k);
+    visit = null;
+    const n = nextCase(round, i, compactRound);
+    if (n < 0) return homeRound();
+    return launchCase(n);
+  }
+  if (a === "tourExport") {
+    snapshot();
+    const report = packet(round);
+    report.environment = {
+      viewport: [innerWidth, innerHeight],
+      lang: ["ar", "fr", "en"][cfg.lang],
+      webgl2: !g.renderer.getContext().isContextLost(),
+      storage: roundStored,
+    };
+    return download("review", report);
+  }
+}
+
 function act(keyName) {
   if (flow) stopFlow(false);
   const [a, k, v] = keyName.split(":"),
     w = words();
+  if (
+    [
+      "tour",
+      "pilot",
+      "tourExit",
+      "tourNote",
+      "rate",
+      "tourReset",
+      "shortTour",
+      "tourExport",
+    ].includes(a)
+  )
+    return reviewActions(a, k);
+  if (home && !visit) return a === "close" ? leaveRound() : undefined;
+  if (
+    home &&
+    [
+      "restore",
+      "reset",
+      "scenario",
+      "backup",
+      "export",
+      "diag",
+      "addNote",
+      "delete",
+    ].includes(a)
+  ) {
+    return post(
+      lang(
+        "عُد إلى فهرس الجولة لتصدير المراجعة، أو اخرج للعودة إلى جلستك.",
+        "Exporter via le sommaire ou quitter pour reprendre la séance.",
+        "Export via the round overview or leave to return to training.",
+      ),
+    );
+  }
   features.add(a);
   switch (a) {
     case "close":
@@ -2064,6 +2350,17 @@ function act(keyName) {
       break;
     case "ppe":
       return togglePPE();
+    case "link": {
+      if (!atBench() || pane !== "documents") return;
+      try {
+        operate(s, "linkRecord", k);
+      } catch (e) {
+        rejected("linkRecord", e.message);
+        return opError(e);
+      }
+      update();
+      return open("documents", true);
+    }
     case "op": {
       const expanded = $("content").querySelector("details[open]");
       const reading = k === "initial" || (k === "measure" && s.lab.manual);
@@ -2073,14 +2370,24 @@ function act(keyName) {
           ? Number(v)
           : undefined;
       const draft = $("scaleInput")?.value;
+      const volumeDraft = $("volumeInput")?.value;
+      const volume =
+        k === "measure" && volumeDraft?.trim()
+          ? parseLevel(volumeDraft)
+          : undefined;
       try {
-        operate(s, k, arg);
+        operate(s, k, arg, "single", volume);
         $("toast").hidden = true;
       } catch (e) {
         rejected(
           k,
           e.message,
-          reading ? { entered: arg ?? null } : { amount: arg ?? null },
+          reading
+            ? {
+                entered: arg ?? null,
+                ...(volume === undefined ? {} : { calculated: volume }),
+              }
+            : { amount: arg ?? null },
         );
         opError(e);
         return;
@@ -2089,6 +2396,8 @@ function act(keyName) {
       open("lab", true);
       if (expanded) $("content").querySelector("details").open = true;
       if (draft && !reading && $("scaleInput")) $("scaleInput").value = draft;
+      if (volumeDraft && !reading && $("volumeInput"))
+        $("volumeInput").value = volumeDraft;
       return;
     }
     case "decide":
@@ -2214,6 +2523,10 @@ $("veil").onclick = () => close();
 document.addEventListener("input", (e) => {
   const el = e.target,
     k = el.dataset.set;
+  if (el.id === "tourText" && visit) {
+    visit.note = el.value;
+    return;
+  }
   if (/^v[0-3]$/.test(el.id) && $("calculation")) {
     practiceInputs[Number(el.id[1])] = Number.isFinite(el.valueAsNumber)
       ? el.valueAsNumber
@@ -2259,10 +2572,11 @@ document.addEventListener("change", async (e) => {
     layers = el.checked ? [...layers, i] : layers.filter((v) => v !== i);
     $("plan").innerHTML = planSvg(s.world.pose, cfg.lang, layers);
   }
-  if (el.id === "import" && el.files[0]) {
+  if (!home && el.id === "import" && el.files[0]) {
     try {
       if (el.files[0].size > 12e6) throw Error("size");
       const j = restore(await el.files[0].text());
+      if (home) return;
       resolvePosition(j, true);
       if (
         !confirm(
@@ -2316,6 +2630,7 @@ canvas.addEventListener("pointermove", (e) => {
   look = [e.clientX, e.clientY, look[2] + Math.abs(dx) + Math.abs(dy)];
   if (cfg.static) return;
   let p = s.world.pose;
+  if (dx || dy) lastDrag = performance.now();
   p[2] -= dx * cfg.mouse;
   p[3] = Math.max(-1.33, Math.min(1.33, p[3] - dy * cfg.mouse));
   dirty = true;
@@ -2346,7 +2661,23 @@ const shortcuts = {
 window.addEventListener("keydown", (e) => {
   if (e.ctrlKey || e.altKey || e.metaKey || !g) return;
   const c = e.code;
-  if (c === "Enter" && e.target.id === "scaleInput" && !e.repeat) {
+  if (e.target.id === "tourText") {
+    if (c === "Escape") {
+      e.preventDefault();
+      act("tourNote");
+    }
+    return;
+  }
+  if (c === "F8" && !e.repeat && !remap) {
+    e.preventDefault();
+    return act("tour");
+  }
+  if (home && !visit && c !== "Escape") return;
+  if (
+    c === "Enter" &&
+    ["scaleInput", "volumeInput"].includes(e.target.id) &&
+    !e.repeat
+  ) {
     e.preventDefault();
     return act(
       s.lab.flask.optical?.first == null ? "op:initial" : "op:measure",
@@ -2452,11 +2783,13 @@ window.addEventListener("blur", () => {
 });
 window.addEventListener("pagehide", () => {
   if (flow) stopFlow(false);
+  snapshot();
   save();
 });
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) {
     if (flow) stopFlow();
+    snapshot();
     held.clear();
     look = null;
   }
@@ -2505,6 +2838,19 @@ function frame(time) {
     if (time - lastSave > 1300) save();
   } else if (wasMoving) save();
   wasMoving = !!held.size;
+  // Only the 3D drawing buffer changes. Restore the selected quality at rest.
+  const moveView = !!(
+    cfg.motionScale &&
+    !cfg.static &&
+    cfg.quality < 2 &&
+    !pane &&
+    (wasMoving || time - lastDrag < 170)
+  );
+  if (fastView !== moveView) {
+    fastView = moveView;
+    g.resize(cfg, fastView);
+    dirty = true;
+  }
   if (dirty) {
     g.draw(p, cfg, pane === "lab" && atBench() && method === "TH-01");
     frameCount++;
@@ -2528,6 +2874,8 @@ function frame(time) {
         mode: pane || "world",
         quality: cfg.quality,
         intervals: profile - 1,
+        reduced: fastView,
+        resolution: [canvas.width, canvas.height],
         windowMs: Math.round(time - lastFPS),
         fps,
       });

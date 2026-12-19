@@ -2024,20 +2024,26 @@ export function createScene(canvas, state) {
     }
     return sorted.sort((a, b) => a[0] - b[0])[0]?.[1];
   }
-  function resize(settings) {
+  function resize(settings, moving = false) {
     const w = innerWidth,
       h = innerHeight;
     camera.aspect = w / h;
     renderer.setPixelRatio(
       Math.min(
         devicePixelRatio,
-        [0.68, 1, 1.5][settings.quality],
-        Math.sqrt([710000, 1870000, 3800000][settings.quality] / (w * h)),
+        (moving ? [0.43, 0.66, 1.5] : [0.68, 1, 1.5])[settings.quality],
+        Math.sqrt(
+          (moving ? [340000, 820000, 3800000] : [710000, 1870000, 3800000])[
+            settings.quality
+          ] /
+            (w * h),
+        ),
       ),
     );
     renderer.setSize(w, h, false);
     renderer.shadowMap.enabled = settings.quality > 0;
-    renderer.shadowMap.needsUpdate = true;
+    if (settings.quality && !sun.shadow.map)
+      renderer.shadowMap.needsUpdate = true;
   }
   function draw(p, settings, macro = false) {
     if (macro) {

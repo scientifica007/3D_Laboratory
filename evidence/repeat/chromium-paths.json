@@ -1,0 +1,336 @@
+{
+  "initiallyDisabled": [
+    "shelf",
+    "tray",
+    "flask",
+    "amber",
+    "pipette"
+  ],
+  "pitch": 0.25,
+  "reachableCells": 41622,
+  "rooms": 20,
+  "closedEntered": 0,
+  "reached": {
+    "MB": 67.994,
+    "WST": 64.75,
+    "EXT": 0,
+    "ADM": 12,
+    "SMP": 26.46,
+    "STO": 25.33,
+    "CHM": 34.612,
+    "PRE": 35.96,
+    "COR": 23.1,
+    "EXIT": 53,
+    "TRN": 46.1,
+    "QMS": 46.1,
+    "WSH": 46.1,
+    "MET": 59.1,
+    "PHY": 46.1,
+    "INS": 59.1,
+    "SEN": 64.6,
+    "ICT": 57.85,
+    "MNT": 53.35,
+    "TEC": 48.85,
+    "CLD": 48.85,
+    "SAF": 53.35,
+    "ENV": 57.85,
+    "BAL-S": 30.858,
+    "STO-N": 33.85,
+    "MB-ENTRY": 61.7,
+    "MB-REG": 70.97,
+    "MB-REV": 80.14,
+    "MB-OPT1": 73.706,
+    "MB-OPT2": 75.959,
+    "MB-OPT3": 73.706,
+    "MB-OPT4": 75.959
+  },
+  "passes": {
+    "D-ADM": {
+      "closed": true,
+      "depth": 3,
+      "controls": [
+        true,
+        true
+      ]
+    },
+    "D-N": {
+      "closed": true,
+      "depth": 3,
+      "controls": [
+        true,
+        true
+      ]
+    },
+    "D-W": {
+      "closed": true,
+      "depth": 3,
+      "controls": [
+        true,
+        true
+      ]
+    },
+    "D-E": {
+      "closed": true,
+      "depth": 3,
+      "controls": [
+        true,
+        true
+      ]
+    },
+    "D-STO": {
+      "closed": true,
+      "depth": 3,
+      "controls": [
+        true,
+        true
+      ]
+    },
+    "D-SMP": {
+      "closed": true,
+      "depth": 3,
+      "controls": [
+        true,
+        true
+      ]
+    },
+    "D-TRN": {
+      "closed": true,
+      "depth": 3,
+      "controls": [
+        true,
+        true
+      ]
+    },
+    "D-STO-N": {
+      "closed": true,
+      "depth": 3,
+      "controls": [
+        true,
+        true
+      ]
+    },
+    "D-WSH": {
+      "closed": true,
+      "depth": 3,
+      "controls": [
+        true,
+        true
+      ]
+    },
+    "D-PRE": {
+      "closed": true,
+      "depth": 3,
+      "controls": [
+        true,
+        true
+      ]
+    },
+    "D-MET": {
+      "closed": true,
+      "depth": 3,
+      "controls": [
+        true,
+        true
+      ]
+    },
+    "D-PRE-W": {
+      "closed": true,
+      "depth": 3,
+      "controls": [
+        true,
+        true
+      ]
+    },
+    "D-SEN": {
+      "closed": true,
+      "depth": 3,
+      "controls": [
+        true,
+        true
+      ]
+    },
+    "D-ICT": {
+      "closed": true,
+      "depth": 3,
+      "controls": [
+        true,
+        true
+      ]
+    },
+    "D-MNT": {
+      "closed": true,
+      "depth": 3,
+      "controls": [
+        true,
+        true
+      ]
+    },
+    "D-TEC": {
+      "closed": true,
+      "depth": 3,
+      "controls": [
+        true,
+        true
+      ]
+    },
+    "D-SMP-N": {
+      "closed": true,
+      "depth": 3,
+      "controls": [
+        true,
+        true
+      ]
+    },
+    "D-QMS": {
+      "closed": true,
+      "depth": 3,
+      "controls": [
+        true,
+        true
+      ]
+    },
+    "D-CHM": {
+      "closed": true,
+      "depth": 3,
+      "controls": [
+        true,
+        true
+      ]
+    },
+    "D-PHY": {
+      "closed": true,
+      "depth": 3,
+      "controls": [
+        true,
+        true
+      ]
+    },
+    "D-CHM-N": {
+      "closed": true,
+      "depth": 3,
+      "controls": [
+        true,
+        true
+      ]
+    },
+    "D-INS": {
+      "closed": true,
+      "depth": 3,
+      "controls": [
+        true,
+        true
+      ]
+    },
+    "D-CHM-W": {
+      "closed": true,
+      "depth": 2.8,
+      "controls": [
+        true,
+        true
+      ]
+    },
+    "D-CLD": {
+      "closed": true,
+      "depth": 3,
+      "controls": [
+        true,
+        true
+      ]
+    },
+    "D-SAF": {
+      "closed": true,
+      "depth": 3,
+      "controls": [
+        true,
+        true
+      ]
+    },
+    "D-ENV": {
+      "closed": true,
+      "depth": 3,
+      "controls": [
+        true,
+        true
+      ]
+    },
+    "D-WST": {
+      "closed": true,
+      "depth": 3,
+      "controls": [
+        true,
+        true
+      ]
+    },
+    "D-MB": {
+      "closed": true,
+      "depth": 3,
+      "controls": [
+        true,
+        true
+      ]
+    }
+  },
+  "access": {
+    "D-ADM": 0,
+    "D-N": 0,
+    "D-W": 0,
+    "D-E": 0,
+    "D-STO": 0,
+    "D-SMP": 0,
+    "D-TRN": 0,
+    "D-STO-N": 0,
+    "D-WSH": 0,
+    "D-PRE": 0,
+    "D-MET": 0,
+    "D-PRE-W": 0,
+    "D-SEN": 0,
+    "D-ICT": 0,
+    "D-MNT": 0,
+    "D-TEC": 0,
+    "D-SMP-N": 0,
+    "D-QMS": 0,
+    "D-CHM": 0,
+    "D-PHY": 0,
+    "D-CHM-N": 0,
+    "D-INS": 0,
+    "D-CHM-W": 0,
+    "D-CLD": 0,
+    "D-SAF": 0,
+    "D-ENV": 0,
+    "D-WST": 0,
+    "D-MB": 0,
+    "intake": 0.808,
+    "BAL-S": 0.806,
+    "cabinet": 0.263,
+    "drawer": 0.071,
+    "PH-01": 0.768,
+    "BAL-01": 0.772,
+    "H-01": 0.933,
+    "WS-01": 0.878,
+    "CHM-B01": 0.904,
+    "PPE": 0.488,
+    "SAF-kit": 0.515,
+    "W-01": 0.341,
+    "W-02": 0.34,
+    "W-03": 0.341,
+    "MB-REG": 0.861,
+    "MB-OPT1": 1.001,
+    "MB-OPT2": 1.002,
+    "MB-OPT3": 0.901,
+    "MB-OPT4": 0.902,
+    "MB-REV": 0.97,
+    "SMP": 0.68,
+    "CHM": 0.802,
+    "STO": 0.652,
+    "shelf": 0.611,
+    "tray": 0.121,
+    "PRE": 1,
+    "sample": 0.68,
+    "beaker": 0.651,
+    "flask": 0.611,
+    "amber": 0.612,
+    "pipette": 0.121,
+    "vial": 0.802,
+    "cylinder": 1.006
+  }
+}

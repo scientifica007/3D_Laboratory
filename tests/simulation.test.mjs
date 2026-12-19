@@ -278,7 +278,7 @@ test("same seed and actions reproduce numerical outcomes", () => {
 });
 test("blind seed fixed, invalid case rejected", () => {
   assert.deepEqual(newState("blind", 83).hidden, newState("blind", 83).hidden);
-  assert.throws(() => newState("T06"));
+  assert.throws(() => newState("T99"));
   assert.throws(() => newState("T01", -1));
 });
 test("round-trip after partial dose and in-hand item", () => {

@@ -1,0 +1,127 @@
+{
+  "version": "0.5.0",
+  "synthetic": true,
+  "runtimeSha256": "a2cf44a64ae25677825b63e4674c0e46223d49ae0d61daa636b1d5526e412801",
+  "unit": {
+    "tests": 88,
+    "pass": 88,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "matrix": {
+    "version": "0.5.0",
+    "synthetic": true,
+    "runs": 1729,
+    "authorized": 910,
+    "blocked": 819,
+    "checkpoints": 2457,
+    "groups": {
+      "validCrossVolume": 728,
+      "T02": 91,
+      "T03": 91,
+      "T05": 91,
+      "T06": 91,
+      "noQC": 91,
+      "ppe": 91,
+      "cancel": 91,
+      "overshoot": 91,
+      "lateFile": 91,
+      "qualified": 91,
+      "repaired": 91
+    },
+    "uniqueLevels": 91,
+    "maxErrorMgL": 0.0004
+  },
+  "browsers": {
+    "firefox": {
+      "version": "153.0",
+      "functional": 79,
+      "review": 63,
+      "offline": true,
+      "errors": 0,
+      "externalRequests": 0,
+      "repeatedVisits": 48,
+      "storageRecovery": true,
+      "motionFPS": {
+        "balanced": 38.06,
+        "low": 50.57
+      }
+    },
+    "chromium": {
+      "version": "141.0.7390.0",
+      "functional": 79,
+      "review": 63,
+      "offline": true,
+      "errors": 0,
+      "externalRequests": 0,
+      "repeatedVisits": 48,
+      "storageRecovery": true,
+      "motionFPS": {
+        "balanced": 7.38,
+        "low": 12.81
+      }
+    }
+  },
+  "historical": {
+    "version": "0.5.0",
+    "synthetic": true,
+    "checkpoints": 164,
+    "sources": {
+      "0.1.0": {
+        "checks": 40,
+        "issued": 1,
+        "held": 3
+      },
+      "0.2.0": {
+        "checks": 40,
+        "issued": 1,
+        "held": 3
+      },
+      "0.3.0": {
+        "checks": 40,
+        "issued": 1,
+        "held": 3
+      },
+      "0.4.0": {
+        "checks": 44,
+        "issued": 1,
+        "held": 3
+      }
+    }
+  },
+  "humanReviewPerformed": false,
+  "humanOnly": [
+    "comfort during movement",
+    "visual readability",
+    "spatial plausibility",
+    "teaching value and transfer",
+    "independent scientific validation"
+  ],
+  "geometry": {
+    "rooms": 20,
+    "doors": 28,
+    "stops": 32,
+    "targets": 61,
+    "pitch": 0.25,
+    "reachableCells": 41622
+  },
+  "functionalChecksPassed": true,
+  "allMotionSamplesAt60FPS": false,
+  "evidenceSha256": {
+    "chromium-motion.json": "8093f1820e2caf03492b77b69cfa2cd3fa5fcf66e86d3d5132a8d7ecb503c0fd",
+    "chromium-paths.json": "589936db470792520ae03938de057df3d38d1950a1d860c67f3b0023646cff9e",
+    "chromium-round.json": "06723cafc200f7c7d5e1749d6d3c70c3275025ef5fe5511e2b45927a5f88adde",
+    "chromium-storage.json": "dfb71ce47754d4d635fc2fc82b5a14f83d90584c374425ca3203a97344c1d823",
+    "chromium.json": "ef3179afdaf0158cf50f160d70be15e605ac4d2c01d9b1f75fe51e64630ad534",
+    "firefox-motion.json": "bcdee71981602c2ccaf720cca07af8ce1f1545154f27fb99c8668746e89eb12b",
+    "firefox-paths.json": "589936db470792520ae03938de057df3d38d1950a1d860c67f3b0023646cff9e",
+    "firefox-round.json": "d952df54b7d1d56a5fbfbb35f264c2ab9c88478c8d95f0e51a9bb917b3fdd318",
+    "firefox-storage.json": "acdf6c2a7ebc4786cbd304a813a45116caea0cec2146b4e840063753d9b24784",
+    "firefox.json": "9b04f78d5c3f3e22802ecb1c9425a2f30ed5e3a44b82d57a0c44b98a7c04770c",
+    "migration.json": "afca7d1fb805dfd23ed03e5938a593c439b588734e3cf1a8fae50711d1881947",
+    "regression.json": "e292cdb59eae47d2dc10e05eaf7599a8cd6411b68b3ab61047fa66fbd2387b64",
+    "unit-tests.txt": "33fcdd67a813aa0ba81176f2f0238448d92f7b6898444dacf46925edd1fe1c04"
+  }
+}

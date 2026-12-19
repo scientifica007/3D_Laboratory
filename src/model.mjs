@@ -1,3 +1,4 @@
+import { clearance, checkRecord, validRecords } from "./clearance.mjs";
 import {
   steps,
   origin,
@@ -13,6 +14,7 @@ import {
 } from "./meter.mjs";
 import { summarize, traceOK } from "./audit.mjs";
 import {
+  touches,
   initialObjects,
   roomAt,
   stops,
@@ -20,7 +22,7 @@ import {
   objects,
   surfaces,
 } from "./plan.mjs";
-export const version = "0.4.0",
+export const version = "0.5.0",
   schema = 1;
 export const rounded = (n, d = 4) => Number(n.toFixed(d));
 export const initial = {
@@ -59,7 +61,7 @@ const issueId = () =>
   Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
 export function newState(scenario = "T01", seed = 17) {
   if (
-    !["T01", "T02", "T03", "T05", "blind"].includes(scenario) ||
+    !["T01", "T02", "T03", "T05", "T06", "blind"].includes(scenario) ||
     !Number.isInteger(seed) ||
     seed < 0 ||
     seed > 99999
@@ -130,6 +132,18 @@ export function record(
     };
   s.events.push(ev);
   return ev.id;
+}
+export function toggleBarrier(s, walls, id) {
+  const w = s.world,
+    prev = !!w.open[id];
+  if (
+    prev &&
+    walls.some((o) => o.door === id && touches(w.pose[0], w.pose[1], o, 0.36))
+  )
+    return false;
+  w.open[id] = !prev;
+  record(s, prev ? "close" : "open", id, { open: prev }, { open: !prev });
+  return true;
 }
 export function carry(s, id, to, automatic = false) {
   const before = [...s.world.items[id]];
@@ -229,11 +243,30 @@ export function denied(s, action, reason, params = {}) {
     "system",
   );
 }
-export function operate(s, action, arg, input = "single") {
+export function operate(
+  s,
+  action,
+  arg,
+  input = "single",
+  calculated = undefined,
+) {
   const l = s.lab,
     f = l.flask,
     stock = l.stock;
   // A reading mode belongs to the entire aliquot. Positions are never silently reset mid-run.
+  if (action === "linkRecord") {
+    const proof = checkRecord(s, arg);
+    const replaced = s.events.find((e) => e.type === "replace");
+    return record(
+      s,
+      "linkRecord",
+      "burette",
+      { rig: l.rig },
+      proof,
+      "learner",
+      replaced ? [replaced.id] : [],
+    );
+  }
   if (action === "meter") {
     if (f.kind) throw Error("clearFirst");
     if (![0, 1].includes(arg)) throw Error("scale");
@@ -365,6 +398,13 @@ export function operate(s, action, arg, input = "single") {
               l.eye,
             )
           : null;
+        if (
+          calculated !== undefined &&
+          (!z ||
+            !onScale(calculated) ||
+            calculated !== delivered({ initial, final }))
+        )
+          throw Error("volumeError");
         const result = rounded(
           hardness(0.01, delivered({ initial, final }), f.aliquot),
           3,
@@ -377,6 +417,7 @@ export function operate(s, action, arg, input = "single") {
           initial,
           final,
           ...(optics ? { optics } : {}),
+          ...(calculated === undefined ? {} : { calculated }),
           unit: "mg/L as CaCO3",
           result,
           colour: color(s),
@@ -472,7 +513,30 @@ export function review(s) {
   const series = l.results.filter((m) => m.rig === l.rig);
   const qc = series.filter((m) => m.kind === "control").at(-1);
   const samples = series.filter((m) => m.kind === "sample").slice(-2);
-  const qPass = passedQC(qc);
+  const file = clearance(s);
+  const timely =
+    !file.needed || (file.ok && (!qc || ev[qc.id - 1].refs[0] > file.id));
+  if (file.needed) {
+    const links = ev.filter((e) => e.type === "linkRecord");
+    const rejected = links.filter((e) => !e.after.match);
+    if (rejected.length)
+      add(
+        "fileMismatch",
+        "warn",
+        rejected.map((e) => e.id),
+      );
+    add(
+      !file.ok ? "noFile" : !timely ? "fileLate" : "fileOK",
+      timely ? "ok" : "stop",
+      [
+        file.id,
+        qc?.id,
+        ...ev.filter((e) => e.type === "replace").map((e) => e.id),
+        !file.ok && 1,
+      ],
+    );
+  }
+  const qPass = timely && passedQC(qc);
   const used = [qc, ...samples].filter(Boolean);
   const optical = used.filter((m) => m.optics);
   const alignment = optical.filter((m) => !m.optics.aligned);
@@ -495,7 +559,26 @@ export function review(s) {
       "ok",
       optical.map((m) => m.id),
     );
-  if (qc) add(qPass ? "qcPass" : "qcFail", qPass ? "ok" : "stop", [qc.id]);
+  if (qc)
+    add(passedQC(qc) ? "qcPass" : "qcFail", passedQC(qc) ? "ok" : "stop", [
+      qc.id,
+    ]);
+  const arithmetic = used.filter((m) => m.calculated !== undefined);
+  if (arithmetic.length)
+    add(
+      "volumeOK",
+      "ok",
+      arithmetic.map((m) => m.id),
+    );
+  const errors = ev.filter(
+    (e) => e.type === "denied" && e.after.reason === "volumeError",
+  );
+  if (errors.length)
+    add(
+      "volumeRetry",
+      "warn",
+      errors.map((e) => e.id),
+    );
   const bad = l.results.filter((m) => !m.end);
   if (bad.length)
     add(
@@ -554,6 +637,7 @@ export function review(s) {
     rpd: rpd == null ? null : rounded(rpd, 3),
     messages,
     refs: [
+      file.id,
       s.intakeEvent,
       s.checked,
       qc?.id,
@@ -644,7 +728,7 @@ export function professional(s) {
 }
 export function restore(raw) {
   const s = JSON.parse(raw);
-  const legacy = ["0.1.0", "0.2.0", "0.3.0"].includes(s.version);
+  const legacy = ["0.1.0", "0.2.0", "0.3.0", "0.4.0"].includes(s.version);
   if (s.schema !== schema || (!legacy && s.version !== version))
     throw Error("schema");
   const w = s.world;
@@ -765,8 +849,12 @@ export function restore(raw) {
     )
       invalid();
   }
+  if (!validRecords(s)) invalid();
   for (const m of s.lab.results)
     if (
+      m.calculated !== s.events[m.id - 1]?.after?.calculated ||
+      (m.calculated !== undefined &&
+        (!m.optics || m.calculated !== delivered(m))) ||
       !["control", "sample"].includes(m.kind) ||
       ![25, 50].includes(m.aliquot) ||
       !Number.isFinite(m.final) ||

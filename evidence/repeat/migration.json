@@ -1,0 +1,27 @@
+{
+  "version": "0.5.0",
+  "synthetic": true,
+  "checkpoints": 164,
+  "sources": {
+    "0.1.0": {
+      "checks": 40,
+      "issued": 1,
+      "held": 3
+    },
+    "0.2.0": {
+      "checks": 40,
+      "issued": 1,
+      "held": 3
+    },
+    "0.3.0": {
+      "checks": 40,
+      "issued": 1,
+      "held": 3
+    },
+    "0.4.0": {
+      "checks": 44,
+      "issued": 1,
+      "held": 3
+    }
+  }
+}

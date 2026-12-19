@@ -81,10 +81,40 @@ export function planSvg(pose, lang = 0, layers = [], active = true) {
   }
   if (active)
     svg += `<g transform="translate(${X(Math.max(-29, Math.min(38, x)))} ${Y(Math.max(-22, Math.min(29, z)))}) rotate(${(-yaw * 180) / Math.PI})" pointer-events="none"><circle r="11" fill="#073d52" stroke="white" stroke-width="2"/><path d="M0 -8L6 6 0 3 -6 6Z" fill="#65fad0"/></g>`;
-  svg += `<text x="219" y="470" fill="#365965">ENTRÉE ↑</text><text x="430" y="521" fill="#365965">VIRTULAB 3D  /  04</text></g></svg>`;
+  svg += `<text x="219" y="470" fill="#365965">ENTRÉE ↑</text><text x="430" y="521" fill="#365965">VIRTULAB 3D  /  05</text></g></svg>`;
   return svg;
 }
 export const rules = {
+  fileMismatch: [
+    "محاولة ربط تخص جهازًا آخر. بقيت السحاحة دون وثيقة مطابقة عند تلك المحاولة.",
+    "Fiche d’un autre appareil refusée.",
+    "A record for a different instrument was refused.",
+  ],
+  noFile: [
+    "يغيب دليل أهلية السحاحة. اربط وثيقة تطابق الجهاز قبل الضبط.",
+    "Document non lié avant contrôle.",
+    "Link the matching instrument record before QC.",
+  ],
+  fileLate: [
+    "أُجري الضبط قبل توثيق أهلية السحاحة. أعد الضبط والقياسين بعد الربط.",
+    "Contrôle antérieur à la fiche. Refaire la série.",
+    "QC predates the record. Repeat QC and the pair.",
+  ],
+  fileOK: [
+    "وثيقة الجهاز الحالي مطابقة.",
+    "Référence associée.",
+    "Matching instrument record.",
+  ],
+  volumeOK: [
+    "طابق الحجم المحسوب يدويًا فرق القراءتين المدخلتين.",
+    "Volume calculé conforme aux lectures saisies.",
+    "Calculated volume agrees with entered readings.",
+  ],
+  volumeRetry: [
+    "سُجّلت محاولة غير مقبولة لحساب فرق الحجم. راجع القراءتين وترتيب الطرح.",
+    "Tentative de soustraction non validée.",
+    "A volume attempt was rejected. Review subtraction order.",
+  ],
   valueOK: [
     "القيمة المدوّنة متوافقة مع متوسط القياسين.",
     "Valeur cohérente avec la moyenne.",

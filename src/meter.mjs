@@ -1,3 +1,4 @@
+import { clearance } from "./clearance.mjs";
 // Dimensions and tolerances of the training instrument, not a calibration certificate.
 export const tolerance = 0.02;
 export const steps = [0.05, 0.1, 0.5];
@@ -110,19 +111,24 @@ export function progress(s) {
     .slice(-2);
   const ready =
     s.intake === "accept" && !!s.events[s.intakeEvent - 1]?.refs.length;
-  const ok = passedQC(qc);
+  const file = clearance(s);
+  const ok =
+    passedQC(qc) &&
+    (!file.needed || (file.ok && s.events[qc.id - 1].refs[0] > file.id));
   const count = ok ? pair.length : 0;
   const status = !ready
     ? "intake"
-    : !qc
-      ? "needed"
-      : !ok
-        ? "repeatQC"
-        : count < 2
-          ? "samples"
-          : !pair.every((m) => m.end && m.accepted && readable(m)) ||
-              !pairStats(pair).agree
-            ? "retry"
-            : "review";
+    : !file.ok
+      ? "file"
+      : !qc
+        ? "needed"
+        : !ok
+          ? "repeatQC"
+          : count < 2
+            ? "samples"
+            : !pair.every((m) => m.end && m.accepted && readable(m)) ||
+                !pairStats(pair).agree
+              ? "retry"
+              : "review";
   return { ready, ok, count, status, qc: qc?.id || null, rig };
 }

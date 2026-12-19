@@ -1,8 +1,8 @@
 {
   "project": "VIRTULAB 3D",
   "title": "Virtual Analytical Laboratory",
-  "version": "0.4.0",
-  "date": "2026-12-18",
+  "version": "0.5.0",
+  "date": "2026-12-19",
   "priorVersions": [
     {
       "version": "0.1.0",
@@ -18,12 +18,17 @@
       "version": "0.3.0",
       "branch": "dev/virtulab-v0.3.0",
       "commit": "acd9bcf6b1b45d7b2e060fa75a6c69bf165490bc"
+    },
+    {
+      "version": "0.4.0",
+      "branch": "dev/virtulab-v0.4.0",
+      "commit": "7c84b8ff5de07f260d599d28228385461a844162"
     }
   ],
   "schema": 1,
   "repository": {
     "url": "https://github.com/scientifica007/3D_Laboratory",
-    "branch": "dev/virtulab-v0.4.0",
+    "branch": "dev/virtulab-v0.5.0",
     "mainAtStart": "e3926f8e900576872cc62349cf0eb1cafbb7cdc5",
     "merged": false,
     "sitePublishedByRelease": false
@@ -31,7 +36,7 @@
   "runtime": {
     "entry": "index.html",
     "offline": true,
-    "sha256": "a315c57e28b54165a89c5e4a98629aa4286b7fe2b52970e2f8169c7fb9a2f42d",
+    "sha256": "a2cf44a64ae25677825b63e4674c0e46223d49ae0d61daa636b1d5526e412801",
     "requires": "WebGL 2",
     "languages": [
       "ar",
@@ -51,15 +56,17 @@
   },
   "modules": {
     "plan": "zones, movement and collision",
-    "render": "Three.js and targets",
+    "render": "Three.js scene and targets, optional reduced resolution during movement",
     "model": "sample, evidence, TH, rule review, persistence checks",
     "app": "input, views and diagnostics",
     "ui": "map, controls, localised judgements",
     "bench": "CHM-B01: TH-01 plus independent DIL-01 and VOL-01 arithmetic practice",
     "audit": "Bounded interaction details, activity validation, sequence merging, summaries and decision-time evidence",
     "replay": "Offline, read-only, filtered timeline with positions and colour transitions",
-    "meter": "Scale readings, training tolerance, progress and RPD",
-    "burette": "Interactive SVG meniscus and reading comparison"
+    "meter": "Scale readings, candidate volume calculation, training tolerance, progress and RPD",
+    "burette": "Interactive SVG meniscus and reading comparison",
+    "round": "12 independent presets, 7 on a short route, preflight checks, explicit ratings and separate export",
+    "clearance": "Fictional instrument record matching in T06"
   },
   "readiness": {
     "world": "walkable prototype",
@@ -80,6 +87,7 @@
       "T02",
       "T03",
       "T05",
+      "T06",
       "blind"
     ],
     "actionsProduce": [
@@ -93,19 +101,21 @@
       "AI-0 local rules",
       "AI-1 user-controlled export"
     ],
-    "persistence": "One local session. Full backup v0.1.0, v0.2.0, v0.3.0 and v0.4.0, schema 1",
-    "QMS": "future",
+    "persistence": "One local training session. Full backups v0.1.0 through v0.5.0, schema 1. Separate review progress per app version.",
+    "QMS": "Partial T06 documentary evidence before a fresh control on the current device",
     "accreditation": "future",
     "LIMS": "partial, one order",
     "otherMethods": "DIL-01 and VOL-01: computational exercises only",
     "proximity": "3.42 m, local area and line of sight, two-sided door control",
     "review": "Read-only activity or backup. No 3D reconstruction or intent inference",
     "dispense": "Single or held 0.05, 0.10, 0.50 mL pulses. No automatic stop on colour change",
-    "burette": "Automatic default or manual start and end. Optical and alignment checks. Educational limits only"
+    "burette": "Automatic default or manual start and end. Optical and alignment checks. Educational limits only",
+    "round": "Local and optional. Prepared situations are independent from competency assessment",
+    "motion": "Optional dynamic resolution on balanced and low, original resolution at rest"
   },
   "tests": {
     "unit": {
-      "passed": 73,
+      "passed": 88,
       "failed": 0,
       "log": "evidence/unit-tests.txt"
     },
@@ -117,11 +127,17 @@
       "errors": [],
       "offline": true,
       "benchFPS": {
-        "balanced": 19.78,
-        "low": 37.26
+        "balanced": 35.4,
+        "low": 54.46
       },
       "log": "evidence/firefox.json",
-      "externalRequests": 0
+      "externalRequests": 0,
+      "reviewPassed": 63,
+      "reviewLog": "evidence/firefox-round.json",
+      "repeatedFPS": {
+        "balanced": 38.06,
+        "low": 50.57
+      }
     },
     "chromium": {
       "version": "141.0.7390.0",
@@ -129,13 +145,82 @@
       "errors": [],
       "offline": true,
       "benchFPS": {
-        "balanced": 4.5,
-        "low": 7.3
+        "balanced": 8.13,
+        "low": 13.85
       },
       "log": "evidence/chromium.json",
-      "externalRequests": 0
+      "externalRequests": 0,
+      "reviewPassed": 63,
+      "reviewLog": "evidence/chromium-round.json",
+      "repeatedFPS": {
+        "balanced": 7.38,
+        "low": 12.81
+      }
     },
-    "walkableRoomArrivals": 20
+    "walkableRoomArrivals": 20,
+    "acceptance": "evidence/acceptance.json",
+    "replication": "evidence/repeat/acceptance.json",
+    "command": "npm run verify",
+    "matrix": {
+      "version": "0.5.0",
+      "synthetic": true,
+      "runs": 1729,
+      "authorized": 910,
+      "blocked": 819,
+      "checkpoints": 2457,
+      "groups": {
+        "validCrossVolume": 728,
+        "T02": 91,
+        "T03": 91,
+        "T05": 91,
+        "T06": 91,
+        "noQC": 91,
+        "ppe": 91,
+        "cancel": 91,
+        "overshoot": 91,
+        "lateFile": 91,
+        "qualified": 91,
+        "repaired": 91
+      },
+      "uniqueLevels": 91,
+      "maxErrorMgL": 0.0004
+    },
+    "historical": {
+      "version": "0.5.0",
+      "synthetic": true,
+      "checkpoints": 164,
+      "sources": {
+        "0.1.0": {
+          "checks": 40,
+          "issued": 1,
+          "held": 3
+        },
+        "0.2.0": {
+          "checks": 40,
+          "issued": 1,
+          "held": 3
+        },
+        "0.3.0": {
+          "checks": 40,
+          "issued": 1,
+          "held": 3
+        },
+        "0.4.0": {
+          "checks": 44,
+          "issued": 1,
+          "held": 3
+        }
+      }
+    },
+    "geometry": {
+      "rooms": 20,
+      "doors": 28,
+      "stops": 32,
+      "targets": 61,
+      "pitch": 0.25,
+      "reachableCells": 41622
+    },
+    "humanReviewPerformed": false
   },
   "decisions": "docs/DECISION_LOG.md",
   "references": "docs/REFERENCES.md",
@@ -143,17 +228,17 @@
   "handoff": "HANDOVER.md",
   "roadmap": "ROADMAP.md",
   "pending": [
-    "Field review of v0.4.0 diagnostics, scale readability and transfer to independent practice",
+    "Independent pedagogical validation of readability, spatial realism, comfort and transfer when a group review becomes necessary",
     "Scientific procedure and performance validation",
-    "Uncertainty model, independent volume calculation and QC extension",
-    "T06 and LATS",
+    "Uncertainty model and QC extension",
+    "Further QMS and LATS beyond partial T06",
     "Independent risk review for future wings"
   ],
   "priorities": [
-    "Check real hardware diagnostics",
-    "Improve motion rendering",
-    "Compare manual and automatic training evidence and validate progress cues",
-    "Keep evidence and regression tests"
+    "Profile occlusion, transparency and frame time on synthetic scenes",
+    "Extend unattended tests for long use and limited storage",
+    "Develop independent exercises and evidence review",
+    "Defer human testing until multiple necessary questions can be assessed together"
   ],
   "governance": {
     "file": "GOVERNANCE.md",
@@ -195,6 +280,25 @@
     "submittedDecisionMemoIncluded": true,
     "automaticTraining": false,
     "automaticUpload": false,
-    "details": "docs/DATA_SCHEMA.md"
+    "details": "docs/DATA_SCHEMA.md",
+    "reviewRound": {
+      "format": "virtulab-review-v1",
+      "separate": true,
+      "includesReviewNotes": true,
+      "trainingSessionIncluded": false,
+      "perStation": {
+        "retainedVisits": 1,
+        "events": 65,
+        "interaction": 75,
+        "renderWindows": 10
+      }
+    }
+  },
+  "reviewPolicy": {
+    "decision": "D27",
+    "effective": "2026-12-19",
+    "protocol": "docs/REVIEW_PROTOCOL.md",
+    "routineHumanTestRequired": false,
+    "policy": "Automate repeatable verification first. Batch genuinely necessary human judgments into one review without repeating setup."
   }
 }

@@ -1,0 +1,12 @@
+{
+  "engine": "firefox",
+  "version": "153.0",
+  "synthetic": true,
+  "successfulVisits": 48,
+  "quotaWarning": true,
+  "latestEditExported": true,
+  "previousSaveRecovered": true,
+  "mainSaveUnchanged": true,
+  "runtimeErrors": 0,
+  "externalRequests": 0
+}

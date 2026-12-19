@@ -245,13 +245,13 @@ put(
   `<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="948" viewBox="0 0 1240 948">
 <style>text{font-family:"Noto Sans Arabic",Arial,sans-serif}</style>
 <rect width="1240" height="948" fill="white"/>
-<rect width="1240" height="83" fill="#15374a"/><text x="32" y="49" font-weight="bold" fill="#7bf1d5" font-size="23">VIRTULAB 3D   /   02</text>
+<rect width="1240" height="83" fill="#15374a"/><text x="32" y="49" font-weight="bold" fill="#7bf1d5" font-size="23">VIRTULAB 3D   /   05</text>
 <text x="1204" y="50" direction="rtl" text-anchor="start" fill="#ffffff" font-size="23" font-weight="bold">المخطط الوظيفي للمخبر الافتراضي</text>
 ${svg}
 <g fill="#183a4a"><text x="898" y="127" font-size="17" font-weight="bold">2 090 m²    •    20 UNITS</text>${labels}
 <rect x="24" y="882" width="28" height="5" fill="#dc5d1c"/><text x="63" y="891" font-size="15">Échantillons</text>
 <rect x="201" y="882" width="28" height="5" fill="#148343"/><text x="245" y="891" font-size="15">Évacuation</text>
 <text x="1207" y="893" direction="rtl" text-anchor="start" font-size="16">مخطط تعليمي تصوّري. المسارات تقريبية ولا تصلح للاعتماد الهندسي أو الإخلاء الفعلي.</text>
-<text x="26" y="928" font-size="13" fill="#486276">V0.4.0    /    2026-12-18    /    50 × 40 + 10 × 9 m    /    Plan de principe</text></g></svg>`,
+<text x="26" y="928" font-size="13" fill="#486276">V0.5.0    /    2026-12-19    /    50 × 40 + 10 × 9 m    /    Plan de principe</text></g></svg>`,
 );
 console.log("20 rooms, 3 catalogues, 1 map");

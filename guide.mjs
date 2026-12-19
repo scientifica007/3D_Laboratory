@@ -2,6 +2,7 @@ import { marked } from "marked";
 import fs from "node:fs";
 const files = [
   "README.md",
+  "docs/REVIEW_PROTOCOL.md",
   "docs/LABORATORY_LAYOUT.md",
   "docs/LABORATORY_INVENTORY.md",
   "docs/SCIENTIFIC_MODELS.md",
@@ -22,6 +23,7 @@ const files = [
 ];
 const labels = [
   "ابدأ هنا",
+  "جولة المراجعة",
   "المخطط",
   "الجرد",
   "المنضدة والتحاليل",
