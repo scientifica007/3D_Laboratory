@@ -51,11 +51,11 @@ def run(pw, engine):
                 if (!el || el.disabled) throw Error(key);
                 el.click();
             }
-            for (let n=0; n<12; n++) {
+            for (let n=0; n<16; n++) {
                 if (turn || n===0) choose('pilot:'+n);
                 choose('rate:ok');
             }
-            if (document.querySelectorAll('.tourCell.ok').length !== 12) throw Error('count');
+            if (document.querySelectorAll('.tourCell.ok').length !== 16) throw Error('count');
         }""", turn)
         assert training() == initial
 
@@ -74,9 +74,9 @@ def run(pw, engine):
         click("tourExport")
     report = json.loads(download.value.path().read_text(encoding="utf-8"))
     assert not report["environment"]["storage"]
-    assert report["totals"]["revise"] == 1 and report["totals"]["reviewed"] == 12
+    assert report["totals"]["revise"] == 1 and report["totals"]["reviewed"] == 16
     assert report["entries"]["block"]["rating"] == "revise"
-    assert len(report["entries"]) == 12
+    assert len(report["entries"]) == 16
     assert all(v["previousVisits"] >= 3 for v in report["entries"].values())
     assert initial == training()
     click("tourExit")
@@ -85,10 +85,10 @@ def run(pw, engine):
     page.locator("#loader").wait_for(state="hidden")
     page.keyboard.press("F8")
     # The download contains the last edit. The local copy keeps its last successful state.
-    assert page.locator(".tourCell.ok").count() == 12
+    assert page.locator(".tourCell.ok").count() == 16
     assert json.loads(training())["session"] == json.loads(initial)["session"]
     assert not errors, errors
-    data = dict(engine=engine, version=browser.version, synthetic=True, successfulVisits=48,
+    data = dict(engine=engine, version=browser.version, synthetic=True, successfulVisits=64,
                 quotaWarning=True, latestEditExported=True, previousSaveRecovered=True,
                 mainSaveUnchanged=True, runtimeErrors=0, externalRequests=0)
     (out / (engine + "-storage.json")).write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")

@@ -1,3 +1,4 @@
+import { meterAt, isBuffer, reference } from "./ph.mjs";
 import { scaleLevel } from "./meter.mjs";
 import * as T from "three";
 import {
@@ -1401,7 +1402,140 @@ export function createScene(canvas, state) {
   box(5.55, 1.792, -4.42, 3.942, 0.045, 0.399, white);
   for (let j = 0; j < 10; j++)
     bottle(3.97 + j * 0.351, 1.817, -4.42, j % 2 ? "blank" : "reagent", 1.11);
-  instrument(4.36, -4.01);
+  // Dedicated cell at PH-01. A single canvas texture is redrawn only when
+  // the held reading changes. The live stabilisation graph is drawn in the UI.
+  const phLCD = texture("ph-meter-lcd", 768, 245, () => {});
+  let phKey = "";
+  const mx = 4.36,
+    mz = -4.01;
+  group(mx, 0.94, mz, () => {
+    shade(0, 0, 1.16, 0.88, 0.004);
+    box(0, 0.071, 0, 0.63, 0.14, 0.49, 0x9cabb1);
+    box(0, 0.151, 0, 0.65, 0.055, 0.52, white);
+    box(0, 0.096, 0.253, 0.598, 0.13, 0.02, graph);
+    decal(phLCD, -0.064, 0.095, 0.266, 0.393, 0.111);
+    for (let i = 0; i < 3; i++) {
+      box(
+        0.166 + i * 0.048,
+        0.113,
+        0.267,
+        0.034,
+        0.046,
+        0.016,
+        [teal, lime, white][i],
+      );
+      box(0.166 + i * 0.048, 0.063, 0.267, 0.034, 0.024, 0.016, steel);
+    }
+    sign(
+      -0.014,
+      0.209,
+      0.183,
+      0.415,
+      0.053,
+      "PH-01     /     ION LAB",
+      "",
+      "#1e4351",
+      "#b6fff0",
+    );
+    box(-0.014, 0.204, 0.17, 0.435, 0.055, 0.018, graph);
+    cyl(-0.224, 0.488, -0.149, 0.014, 0.635, steel);
+    cyl(-0.224, 0.206, -0.149, 0.052, 0.055, teal);
+    cyl(-0.224, 0.789, -0.149, 0.023, 0.044, teal);
+    beaker(0.076, 0.181, -0.062, 1.09, null);
+    box(0.791, 0.017, 0.073, 0.771, 0.036, 0.256, steel);
+    for (let i = 0; i < 4; i++) {
+      const x = 0.51 + i * 0.184;
+      const col = [0xd66578, 0x25a279, 0x367ed1, 0xd19e35][i];
+      bottle(x, 0.037, 0.084, "blank", 1.14);
+      cyl(x, 0.333, 0.084, 0.056, 0.046, col);
+      sign(
+        x,
+        0.15,
+        0.168,
+        0.132,
+        0.073,
+        ["4.00", "7.00", "10.00", "QC"][i],
+        "",
+        "#f8fbfc",
+        "#112f41",
+      );
+      box(x, 0.207, 0.164, 0.124, 0.018, 0.007, col);
+    }
+  });
+  const phArm = group(
+    mx,
+    0.94,
+    mz,
+    () => {
+      box(-0.075, 0.571, -0.107, 0.345, 0.036, 0.044, teal);
+      box(-0.224, 0.571, -0.134, 0.054, 0.075, 0.106, graph);
+      box(0.076, 0.571, -0.086, 0.067, 0.052, 0.096, graph);
+      cyl(0.076, 0.46, -0.062, 0.024, 0.34, white);
+      cyl(0.076, 0.598, -0.062, 0.027, 0.07, teal);
+      cyl(0.076, 0.356, -0.062, 0.025, 0.025, steel);
+      cyl(0.076, 0.275, -0.062, 0.013, 0.088, 0x90a8ba);
+      cyl(0.076, 0.23, -0.062, 0.015, 0.011, steel);
+      for (let i = 0; i < 6; i++) {
+        const pt = (k) => [
+          0.076 - k * 0.038,
+          0.625 + Math.sin((k * pi) / 6) * 0.056,
+          -0.062 - 0.014 * k,
+        ];
+        line(pt(i), pt(i + 1), 0.005, graph);
+      }
+      line([-0.152, 0.625, -0.146], [-0.225, 0.56, -0.152], 0.005, graph);
+    },
+    0,
+    true,
+  );
+
+  const phLiquid = group(
+    mx,
+    0.94,
+    mz,
+    () => {
+      cyl(0.076, 0.244, -0.062, 0.079, 0.117, mat(0x98def0, 0.61));
+    },
+    0,
+    true,
+  );
+  function syncPH(s) {
+    const p = s.ph,
+      c = p.cup;
+    phArm.position.y = 0.94 + (c ? 0 : 0.2);
+    phLiquid.visible = !!c;
+    if (c)
+      phLiquid.children[0].material.color.setHex(
+        { b7: 0x67cfa9, b4: 0xe0808e, b10: 0x6fa7d9, check: 0xe4b668 }[
+          c.kind
+        ] || 0x98def0,
+      );
+    const label = !c
+      ? "pH   — —"
+      : !c.recorded
+        ? "pH   ···"
+        : isBuffer(c.kind)
+          ? "CAL   " + reference(s.seed, c.kind).toFixed(2)
+          : "pH   " + meterAt(p, s.seed).result.toFixed(2);
+    const key = label + "/" + p.probe;
+    if (key === phKey) return;
+    phKey = key;
+    const ctx = phLCD.image.getContext("2d");
+    ctx.fillStyle = "#0c2839";
+    ctx.fillRect(0, 0, 768, 245);
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#a3e3e4";
+    ctx.font = "bold 48px monospace";
+    ctx.fillText(
+      "P" + String(p.probe).padStart(2, "0") + "           25.0 °C",
+      38,
+      52,
+    );
+    ctx.fillStyle = "#76f2d2";
+    ctx.font = "bold 121px monospace";
+    ctx.fillText(label, 38, 161, 695);
+    phLCD.needsUpdate = true;
+  }
   instrument(6.69, -4.02, 1);
   hood(11.67, -4.93);
   sink(12.13, 2.88);
@@ -1917,7 +2051,7 @@ export function createScene(canvas, state) {
             0,
             id,
             id === "sample" ? 1.47 : 0.93,
-            id === "sample" ? "H₂O • TH" : id === "amber" ? "A–01" : "V–01",
+            id === "sample" ? "H₂O" : id === "amber" ? "A–01" : "V–01",
           );
       },
       0,
@@ -1925,7 +2059,7 @@ export function createScene(canvas, state) {
     );
     picks[id] = { g, t: target(id, "item", 0, 0, 0, 0.24) };
   }
-  for (const a of slides) {
+  for (const a of [...slides, { g: phArm }]) {
     const src = new T.Group();
     for (const child of [...a.g.children]) src.add(child);
     bake(src, a.g);
@@ -1964,6 +2098,7 @@ export function createScene(canvas, state) {
       }
       if (t.id === "drawer") t.z = 13.71 + (w.open.drawer ? 0.49 : 0);
     }
+    syncPH(s);
     const f = s.lab.flask;
     fluid.visible = !!f.kind;
     fluid.scale.y =
@@ -2047,11 +2182,17 @@ export function createScene(canvas, state) {
   }
   function draw(p, settings, macro = false) {
     if (macro) {
-      camera.position.set(bx + 0.56, 1.675, bz + 1.46);
-      camera.lookAt(bx, 1.565, bz);
-      camera.fov = 51;
+      if (macro === "ph") {
+        camera.position.set(mx + 0.5, 1.53, mz + 1.68);
+        camera.lookAt(mx + 0.27, 1.335, mz);
+        camera.fov = 47;
+      } else {
+        camera.position.set(bx + 0.56, 1.675, bz + 1.46);
+        camera.lookAt(bx, 1.565, bz);
+        camera.fov = 51;
+      }
       if (innerWidth <= 800) camera.clearViewOffset();
-      const offset = state().lab.manual ? 329 : 218;
+      const offset = macro === "ph" ? 283 : state().lab.manual ? 329 : 218;
       if (innerWidth > 800)
         camera.setViewOffset(
           innerWidth,

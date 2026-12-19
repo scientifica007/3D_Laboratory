@@ -16,13 +16,14 @@ export const methods = {
   "DIL-01": ["التخفيف", "Dilution", "Dilution"],
   "VOL-01": ["معايرة 1∶1", "Titrage 1∶1", "1∶1 titration"],
 };
-export const tabs = (local, active) =>
+export const tabs = (local, active, extra = "") =>
   '<div class="methods">' +
   Object.entries(methods)
     .map(([id, tr]) =>
       btn("method:" + id, local(tr), active === id ? "primary" : ""),
     )
     .join("") +
+  extra +
   "</div>";
 // Separate virtual exercises. All volume inputs in mL, concentration in mg/L or mmol/L.
 export function solve(id, values) {

@@ -1,7 +1,7 @@
 {
   "project": "VIRTULAB 3D",
   "title": "Virtual Analytical Laboratory",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "date": "2026-12-19",
   "priorVersions": [
     {
@@ -23,12 +23,17 @@
       "version": "0.4.0",
       "branch": "dev/virtulab-v0.4.0",
       "commit": "7c84b8ff5de07f260d599d28228385461a844162"
+    },
+    {
+      "version": "0.5.0",
+      "branch": "dev/virtulab-v0.5.0",
+      "commit": "dd1111e32645d49f69fbe983bf909c22378f7065"
     }
   ],
   "schema": 1,
   "repository": {
     "url": "https://github.com/scientifica007/3D_Laboratory",
-    "branch": "dev/virtulab-v0.5.0",
+    "branch": "dev/virtulab-v0.6.0",
     "mainAtStart": "e3926f8e900576872cc62349cf0eb1cafbb7cdc5",
     "merged": false,
     "sitePublishedByRelease": false
@@ -36,7 +41,7 @@
   "runtime": {
     "entry": "index.html",
     "offline": true,
-    "sha256": "a2cf44a64ae25677825b63e4674c0e46223d49ae0d61daa636b1d5526e412801",
+    "sha256": "c3f12820ece8ed0b4a40ea38a85e8aa9b19bfb3131b52f183d59d428ca1361b7",
     "requires": "WebGL 2",
     "languages": [
       "ar",
@@ -47,7 +52,16 @@
     "automaticUpload": false,
     "music": false,
     "target": "HP EliteBook 840 G9, Ubuntu 26.04.1, 16 GiB, Firefox",
-    "testedOnTarget": false
+    "testedOnTarget": false,
+    "study": {
+      "entry": "REVIEW.html",
+      "sha256": "dfdc1d204f4b3b9f5bbc2ffee7df891208e53bb105de716c4be4e5392e4e6093",
+      "offline": true,
+      "languages": [
+        "ar"
+      ],
+      "requiresWebGL": false
+    }
   },
   "brief": {
     "version": "1.0",
@@ -57,7 +71,7 @@
   "modules": {
     "plan": "zones, movement and collision",
     "render": "Three.js scene and targets, optional reduced resolution during movement",
-    "model": "sample, evidence, TH, rule review, persistence checks",
+    "model": "Shared sample, two independent decisions, audit and restore",
     "app": "input, views and diagnostics",
     "ui": "map, controls, localised judgements",
     "bench": "CHM-B01: TH-01 plus independent DIL-01 and VOL-01 arithmetic practice",
@@ -65,8 +79,14 @@
     "replay": "Offline, read-only, filtered timeline with positions and colour transitions",
     "meter": "Scale readings, candidate volume calculation, training tolerance, progress and RPD",
     "burette": "Interactive SVG meniscus and reading comparison",
-    "round": "12 independent presets, 7 on a short route, preflight checks, explicit ratings and separate export",
-    "clearance": "Fictional instrument record matching in T06"
+    "round": "16 independent presets, 4 on a short route, preflight checks, explicit ratings and separate export",
+    "clearance": "Fictional instrument record matching in T06",
+    "ph": "Synthetic electrode, two-point fit, independent verification, duplicate portions, fault and stock model",
+    "phview": "Localized pH panel and settling curve",
+    "phwords": "pH strings",
+    "learning": "Event-linked feedback without preset attribution",
+    "learningview": "Evidence links and paired report",
+    "study": "Session comparison, conflict handling, evidence by rejection reason and limited export"
   },
   "readiness": {
     "world": "walkable prototype",
@@ -80,8 +100,8 @@
         "scope": "visits, synthetic geometric fields and observation log"
       }
     },
-    "inventory": "7 portable items, 6 accounting pools",
-    "lab": "TH-01 L3, simulated school limits only",
+    "inventory": "7 portable items, 6 accounting pools, two sets of pH reference solutions without depletion",
+    "lab": "TH-01 and PH-01 L3. Simulated training limits only",
     "scenario": [
       "T01",
       "T02",
@@ -101,7 +121,7 @@
       "AI-0 local rules",
       "AI-1 user-controlled export"
     ],
-    "persistence": "One local training session. Full backups v0.1.0 through v0.5.0, schema 1. Separate review progress per app version.",
+    "persistence": "One local training session. Full backups v0.1.0 through v0.6.0, schema 1. Separate review progress per app version.",
     "QMS": "Partial T06 documentary evidence before a fresh control on the current device",
     "accreditation": "future",
     "LIMS": "partial, one order",
@@ -111,11 +131,13 @@
     "dispense": "Single or held 0.05, 0.10, 0.50 mL pulses. No automatic stop on colour change",
     "burette": "Automatic default or manual start and end. Optical and alignment checks. Educational limits only",
     "round": "Local and optional. Prepared situations are independent from competency assessment",
-    "motion": "Optional dynamic resolution on balanced and low, original resolution at rest"
+    "motion": "Optional dynamic resolution on balanced and low, original resolution at rest",
+    "PH": "Fixed 25 C. Normal response, weak probe, verification drift. No compliance claim.",
+    "study": "Local Arabic viewer. 60 files, 12 MB each, 48 MB total, synthetic demo."
   },
   "tests": {
     "unit": {
-      "passed": 88,
+      "passed": 106,
       "failed": 0,
       "log": "evidence/unit-tests.txt"
     },
@@ -127,17 +149,22 @@
       "errors": [],
       "offline": true,
       "benchFPS": {
-        "balanced": 35.4,
-        "low": 54.46
+        "balanced": 26.22,
+        "low": 40.24
       },
       "log": "evidence/firefox.json",
       "externalRequests": 0,
-      "reviewPassed": 63,
+      "reviewPassed": 68,
       "reviewLog": "evidence/firefox-round.json",
       "repeatedFPS": {
-        "balanced": 38.06,
-        "low": 50.57
-      }
+        "balanced": 29.74,
+        "low": 40.68
+      },
+      "phPassed": 31,
+      "studyPassed": 19,
+      "phLog": "evidence/firefox-ph.json",
+      "studyLog": "evidence/firefox-study.json",
+      "repeatedVisits": 64
     },
     "chromium": {
       "version": "141.0.7390.0",
@@ -145,24 +172,29 @@
       "errors": [],
       "offline": true,
       "benchFPS": {
-        "balanced": 8.13,
-        "low": 13.85
+        "balanced": 3.99,
+        "low": 4.59
       },
       "log": "evidence/chromium.json",
       "externalRequests": 0,
-      "reviewPassed": 63,
+      "reviewPassed": 68,
       "reviewLog": "evidence/chromium-round.json",
       "repeatedFPS": {
-        "balanced": 7.38,
-        "low": 12.81
-      }
+        "balanced": 7.27,
+        "low": 12.95
+      },
+      "phPassed": 31,
+      "studyPassed": 19,
+      "phLog": "evidence/chromium-ph.json",
+      "studyLog": "evidence/chromium-study.json",
+      "repeatedVisits": 64
     },
     "walkableRoomArrivals": 20,
     "acceptance": "evidence/acceptance.json",
     "replication": "evidence/repeat/acceptance.json",
     "command": "npm run verify",
     "matrix": {
-      "version": "0.5.0",
+      "version": "0.6.0",
       "synthetic": true,
       "runs": 1729,
       "authorized": 910,
@@ -186,9 +218,9 @@
       "maxErrorMgL": 0.0004
     },
     "historical": {
-      "version": "0.5.0",
+      "version": "0.6.0",
       "synthetic": true,
-      "checkpoints": 164,
+      "checkpoints": 208,
       "sources": {
         "0.1.0": {
           "checks": 40,
@@ -209,18 +241,45 @@
           "checks": 44,
           "issued": 1,
           "held": 3
+        },
+        "0.5.0": {
+          "checks": 44,
+          "issued": 1,
+          "held": 3
         }
       }
     },
     "geometry": {
       "rooms": 20,
       "doors": 28,
-      "stops": 32,
+      "stops": 33,
       "targets": 61,
       "pitch": 0.25,
       "reachableCells": 41622
     },
-    "humanReviewPerformed": false
+    "humanReviewPerformed": false,
+    "phMatrix": {
+      "version": "0.6.0",
+      "synthetic": true,
+      "levels": 322,
+      "runs": 3220,
+      "issued": 1288,
+      "blocked": 1932,
+      "restored": 3220,
+      "maxError": 0,
+      "groups": {
+        "normal": 322,
+        "reverse": 322,
+        "wide": 322,
+        "wrongInterval": 322,
+        "weak": 322,
+        "drift": 322,
+        "missing": 322,
+        "single": 322,
+        "late": 322,
+        "repair": 322
+      }
+    }
   },
   "decisions": "docs/DECISION_LOG.md",
   "references": "docs/REFERENCES.md",
@@ -237,7 +296,7 @@
   "priorities": [
     "Profile occlusion, transparency and frame time on synthetic scenes",
     "Extend unattended tests for long use and limited storage",
-    "Develop independent exercises and evidence review",
+    "Extend temperature and uncertainty modelling and consider conductivity after reviewing a reference method",
     "Defer human testing until multiple necessary questions can be assessed together"
   ],
   "governance": {
@@ -292,7 +351,11 @@
         "interaction": 75,
         "renderWindows": 10
       }
-    }
+    },
+    "potentiometry": "Commands, attempts, recorded potentials, decisions and evidence",
+    "feedback": "Rule-based notes linked to professional event IDs. No overall score.",
+    "study": "virtulab-study-v1",
+    "publisher": "Never publish individual training records by default."
   },
   "reviewPolicy": {
     "decision": "D27",

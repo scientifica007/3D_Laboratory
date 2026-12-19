@@ -1,3 +1,6 @@
+import { pairedReport } from "./learningview.mjs";
+import { phView, refreshMeter, resultPH } from "./phview.mjs";
+import { phDisposal } from "./ph.mjs";
 import {
   storageKey,
   cases,
@@ -46,6 +49,7 @@ import {
   receive,
   color,
   operate,
+  operatePH,
   denied,
   decide,
   professional,
@@ -258,6 +262,17 @@ function diagnostics() {
 function words() {
   return {
     map: lang("الخريطة", "Plan", "Map"),
+    paired: lang(
+      "النتائج والقرارات",
+      "Résultats et décisions",
+      "Results and decisions",
+    ),
+    ph: lang(
+      "القياس الجهدي · PH-01",
+      "Potentiométrie · PH-01",
+      "Potentiometry · PH-01",
+    ),
+    potentiometry: lang("القياس الجهدي", "Potentiométrie", "Potentiometry"),
     lab: lang("منضدة التحاليل", "Paillasse", "Analysis bench"),
     intake: lang("طلب التحليل", "Demande", "Request"),
     replay: lang("مراجعة الجلسة", "Relecture de séance", "Session review"),
@@ -497,13 +512,18 @@ function display(title, body, ico = "items", wide = false, keep = false) {
   held.clear();
   look = null;
   panel.hidden = $("veil").hidden = false;
-  panel.className = wide
-    ? "wide"
-    : body.includes('class="scope')
-      ? "opticalPanel"
-      : "";
+  panel.className =
+    pane === "ph"
+      ? "phPanel"
+      : wide
+        ? "wide"
+        : body.includes('class="scope')
+          ? "opticalPanel"
+          : "";
   $("veil").className =
-    pane === "lab" && atBench() && method === "TH-01" ? "macro" : "";
+    pane === "ph" || (pane === "lab" && atBench() && method === "TH-01")
+      ? "macro"
+      : "";
   panel.innerHTML =
     "<header>" +
     icon(ico) +
@@ -521,6 +541,14 @@ function locate(id) {
   const [p] = s.world.items[id];
   return p === "hand" ? where() : surfaces[p].room;
 }
+const atPH = () => where() === "CHM" && near.some((t) => t.id === "PH-01");
+const phButton = () =>
+  btn(
+    "station:PH-01",
+    b("pH") + " · " + lang("القياس", "Mesurer", "Measure"),
+    "soft",
+    "lab",
+  );
 function atBench() {
   return where() === "CHM" && near.some((t) => t.type === "lab");
 }
@@ -808,7 +836,7 @@ function interact(t, source = "use") {
     item = id;
     record(s, "identify", id);
     save();
-    return open("info");
+    return open(id === "PH-01" ? "ph" : "info");
   }
   if (type === "ppe") return togglePPE();
   open(type);
@@ -837,12 +865,14 @@ function intakeView() {
     card(
       badge("TH–01") +
         " " +
+        badge("PH-01") +
+        " " +
         badge(s.scenario) +
         h(
           lang(
-            "تقدير الصلابة الكلّية لماء الشرب",
-            "Dureté totale de l’eau potable",
-            "Total hardness of drinking water",
+            "صلابة الماء والأسّ الهيدروجيني",
+            "Dureté et pH de l’eau",
+            "Water hardness and pH",
           ),
         ) +
         field(
@@ -858,9 +888,9 @@ function intakeView() {
         field(lang("الحالة", "Statut", "Status"), w[s.intake]) +
         small(
           lang(
-            "المطلوب نتيجة بوحدة مكافئ كربونات الكالسيوم. لا يتضمن الطلب حكمًا على صلاحية الماء للشرب.",
-            "Résultat en équivalent CaCO₃. Aucun avis de potabilité.",
-            "Report as CaCO₃. No potability assessment.",
+            "لكل تحليل قرار مستقل. تُعرض الصلابة بمكافئ كربونات الكالسيوم وpH عند 25 °C. لا حكم على صلاحية الشرب.",
+            "Dureté en équivalent CaCO₃ et pH à 25 °C. Décisions séparées, sans avis de potabilité.",
+            "Report hardness as CaCO₃ and pH at 25 °C independently. No potability assessment.",
           ),
         ),
     ) +
@@ -917,11 +947,11 @@ function intakeView() {
         )
       : "") +
     (room === "CHM" || s.world.hand === "sample"
-      ? flex(btn("station:CHM", zone("CHM"), "primary", "lab"))
+      ? flex(btn("station:CHM", "TH–01", "primary", "lab"), phButton())
       : "") +
     h(lang("القرار والتوثيق", "Décision", "Decision & records")) +
     flex(
-      btn("report", w.report, "", "report"),
+      btn("report", w.report + " · TH", "", "report"),
       btn("journal", w.journal),
       btn("scenario", w.scenario),
     ) +
@@ -1030,12 +1060,13 @@ function labView() {
           "primary",
           "lab",
         ),
+        phButton(),
         btn("intake", w.intake),
       ) +
       h("TH–01") +
       guide()
     );
-  const switcher = tabs(local, method);
+  const switcher = tabs(local, method, phButton());
   if (method !== "TH-01")
     return switcher + practice(method, lang, practiceInputs, practiceResult);
   const tag = (v, t) => (v ? "✓ " + t : t);
@@ -1138,7 +1169,16 @@ function labView() {
             w[f.kind],
         )
       : "") +
-    h(w.results) +
+    flex(
+      btn(
+        "paired",
+        lang("بيان نتائج العينة", "Bilan de l’échantillon", "Sample results"),
+        "soft",
+        "report",
+      ),
+    ) +
+    resultPH(s, lang) +
+    h(w.results + " · TH") +
     results() +
     "<details><summary>" +
     lang(
@@ -1385,7 +1425,8 @@ function journalView() {
       ),
     ) +
     flex(
-      btn("report", w.report, "primary", "report"),
+      btn("report", w.report + " · TH", "primary", "report"),
+      phButton(),
       btn(
         "export",
         lang("الأداء", "Activité", "Activity") + " JSON",
@@ -1393,7 +1434,16 @@ function journalView() {
         "save",
       ),
     ) +
-    h(w.results) +
+    flex(
+      btn(
+        "paired",
+        lang("بيان نتائج العينة", "Bilan de l’échantillon", "Sample results"),
+        "soft",
+        "report",
+      ),
+    ) +
+    resultPH(s, lang) +
+    h(w.results + " · TH") +
     results() +
     "<details><summary>" +
     lang("جرد المحاليل والنفايات", "Stock et déchets", "Stock & waste") +
@@ -1414,6 +1464,10 @@ function journalView() {
               )
             ).toFixed(2) + " mL*",
           ),
+        ) +
+        field(
+          lang("حجم العينة المصروف في pH", "Écarté (pH)", "Discarded (pH)"),
+          b(phDisposal(s.ph) + " mL"),
         ) +
         small(
           lang(
@@ -1763,9 +1817,9 @@ function helpView() {
     h("VIRTULAB 3D · " + version) +
     small(
       lang(
-        "الأجهزة التعريفية والمناطق الرمادية للمعاينة. تجمع منضدة CHM بين تحليل الصلابة وتمرينين حسابيين. لا اتصال خارجي.",
-        "Zones grises et appareils L1–L2 en aperçu. TH et deux exercices de calcul. Hors ligne.",
-        "Grey rooms and L1–L2 equipment are previews. Hardness and two calculation exercises. Offline.",
+        "الأجهزة التعريفية والمناطق الرمادية للمعاينة. تجمع قاعة CHM بين الصلابة وقياس pH وتمرينين حسابيين. لا اتصال خارجي.",
+        "Zones grises et appareils L1–L2 en aperçu. TH, pH et deux exercices de calcul. Hors ligne.",
+        "Grey rooms and L1–L2 equipment are previews. Hardness, pH and two calculation exercises. Offline.",
       ),
     )
   );
@@ -1801,6 +1855,8 @@ function diagnosticsView() {
   );
 }
 function open(which, keep = false, trigger = "items") {
+  if (which === "lab" && !atBench() && atPH()) which = "ph";
+  if (which === "ph" && !atPH()) which = "lab";
   if (flow) stopFlow(false);
   $("reviewRoot")?.disposeReplay?.();
   if (!keep && which !== pane && which !== "replay") trace(s, "view", which);
@@ -1830,6 +1886,13 @@ function open(which, keep = false, trigger = "items") {
       intake: intakeView,
       items: itemsView,
       lab: labView,
+      ph: () => phView(s, lang, w),
+      paired: () =>
+        pairedReport(s, lang) +
+        flex(
+          btn("print", lang("طباعة", "Imprimer", "Print"), "primary"),
+          btn("journal", w.journal),
+        ),
       report: reportView,
       journal: journalView,
       replay: () => '<div id="reviewRoot"></div>',
@@ -1887,6 +1950,8 @@ function open(which, keep = false, trigger = "items") {
     {
       intake: "report",
       documents: "journal",
+      ph: "lab",
+      paired: "report",
       guide: "lab",
       last: "report",
       diagnostics: "settings",
@@ -1896,6 +1961,7 @@ function open(which, keep = false, trigger = "items") {
     ["map", "replay"].includes(which),
     keep,
   );
+  if (which === "ph") refreshMeter(s, lang);
   if (which === "replay") mountReplay($("reviewRoot"), s, cfg.lang);
 }
 function rejected(action, reason, params = {}) {
@@ -2305,7 +2371,23 @@ function act(keyName) {
       save();
       return open("lab", true);
     }
+    case "ph": {
+      if (pane !== "ph" || !atPH()) return;
+      operatePH(s, k);
+      update();
+      open("ph", !["weak", "drift", "replace", "clear"].includes(k));
+      if (k === "issue" || k === "hold")
+        panel.querySelector(".phReport")?.scrollIntoView({ block: "nearest" });
+      return;
+    }
     case "station":
+      if (k === "PH-01") {
+        if (!atPH()) jump("PH-01");
+        if (!atPH()) return;
+        record(s, "identify", "PH-01");
+        save();
+        return open("ph");
+      }
       if (k === "CHM") method = "TH-01";
       jump(k);
       return open(k === "CHM" ? "lab" : "intake");
@@ -2441,7 +2523,7 @@ function act(keyName) {
       return;
     }
     case "print":
-      trace(s, "print", "report");
+      trace(s, "print", pane === "paired" ? "paired" : "report");
       save();
       return window.print();
     case "export":
@@ -2802,6 +2884,7 @@ window.addEventListener("resize", () => {
   dirty = true;
 });
 function frame(time) {
+  if (pane === "ph") refreshMeter(s, lang);
   const p = s.world.pose,
     dt = Math.min(0.1, Math.max(0.001, (time - last) / 1000));
   last = time;
@@ -2852,7 +2935,11 @@ function frame(time) {
     dirty = true;
   }
   if (dirty) {
-    g.draw(p, cfg, pane === "lab" && atBench() && method === "TH-01");
+    g.draw(
+      p,
+      cfg,
+      pane === "ph" ? "ph" : pane === "lab" && atBench() && method === "TH-01",
+    );
     frameCount++;
     if (!pane) {
       near = g.nearby(p);

@@ -128,7 +128,7 @@ test("A sealed arithmetic answer survives import and cannot contradict its measu
   assert.throws(() => read(s));
 });
 test("Every preset is reproducible, internally readable, isolated, and labelled", () => {
-  assert.equal(cases.length, 12);
+  assert.equal(cases.length, 16);
   for (const c of cases) {
     const s = read(makeCase(c.index));
     assert.equal(s.events.length, s.preset.through);
@@ -139,7 +139,7 @@ test("Every preset is reproducible, internally readable, isolated, and labelled"
       s.events.length,
     );
   }
-  assert.throws(() => makeCase(14));
+  assert.throws(() => makeCase(16));
 });
 test("Two cases with the same pair differ on QC only in release evidence", () => {
   const a = review(start("block")),
@@ -153,7 +153,7 @@ test("Local automatic probe reports an obstruction without rating a station", ()
   a.preflight = preflight([{ x: 0, z: 0, w: 200, d: 200 }], []);
   assert.equal(a.preflight.passed, 0);
   assert.equal(nextCase(a), -1);
-  assert.equal(totals(a).remaining, 12);
+  assert.equal(totals(a).remaining, 16);
   assert.deepEqual(a.entries, {});
 });
 test("Partial review, skip, correction and short route retain independent counts", () => {
@@ -167,22 +167,22 @@ test("Partial review, skip, correction and short route retain independent counts
       makeCase(i),
       1,
       [],
-      i === 0 ? "skip" : "ok",
+      k === focusKeys[0] ? "skip" : "ok",
     );
   }
   assert.equal(nextCase(a, -1, true), -1);
-  assert.equal(nextCase(a), 1);
+  assert.equal(nextCase(a), 0);
   assert.deepEqual(totals(a), {
-    ok: 6,
+    ok: 3,
     skip: 1,
     revise: 0,
-    reviewed: 6,
-    remaining: 5,
+    reviewed: 3,
+    remaining: 12,
   });
   remember(
     a,
-    { index: 0, note: "abc", start: "", previous: 1 },
-    makeCase(0),
+    { index: 12, note: "abc", start: "", previous: 1 },
+    makeCase(12),
     1,
     [],
     "revise",

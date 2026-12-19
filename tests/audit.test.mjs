@@ -175,7 +175,7 @@ test("Inconsistent evidence and malformed trace rows are refused", () => {
   );
 });
 test("Read-only review of old activity or backup needs neither hidden answers nor a state change", () => {
-  for (const v of ["0.1.0", "0.2.0", "0.3.0", "0.4.0"]) {
+  for (const v of ["0.1.0", "0.2.0", "0.3.0", "0.4.0", "0.5.0"]) {
     const s = bench();
     s.version = v;
     for (const e of s.events) delete e.pose;
@@ -186,7 +186,7 @@ test("Read-only review of old activity or backup needs neither hidden answers no
     assert.deepEqual(sequence(read), s.events);
     assert.equal(JSON.stringify(s), saved);
     const loaded = restore(saved);
-    assert.equal(loaded.version, "0.5.0");
+    assert.equal(loaded.version, "0.6.0");
     assert.equal(loaded.session, s.session);
   }
 });

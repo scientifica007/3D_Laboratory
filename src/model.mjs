@@ -1,3 +1,4 @@
+import { initialPH, advancePH, phInput, verifyPH } from "./ph.mjs";
 import { clearance, checkRecord, validRecords } from "./clearance.mjs";
 import {
   steps,
@@ -22,7 +23,7 @@ import {
   objects,
   surfaces,
 } from "./plan.mjs";
-export const version = "0.5.0",
+export const version = "0.6.0",
   schema = 1;
 export const rounded = (n, d = 4) => Number(n.toFixed(d));
 export const initial = {
@@ -101,6 +102,7 @@ export function newState(scenario = "T01", seed = 17) {
       flask: empty(),
       results: [],
     },
+    ph: initialPH(),
     events: [],
     decisions: [],
   };
@@ -464,6 +466,22 @@ export function operate(
   f.history.push(ev);
   return ev;
 }
+export function operatePH(s, action, elapsed) {
+  const input = phInput(s, action, elapsed);
+  const step = advancePH(s.ph, s.seed, s.events.length + 1, input);
+  const used = step.p.used - s.ph.used;
+  if (used) take(s.lab.stock, "sample", used);
+  s.ph = step.p;
+  return record(
+    s,
+    "potentiometry",
+    "PH-01",
+    input,
+    step.after,
+    "learner",
+    step.refs,
+  );
+}
 export function conserved(s) {
   const l = s.lab;
   return (
@@ -473,6 +491,7 @@ export function conserved(s) {
         0,
       ) -
         total(l.flask) -
+        s.ph.used -
         l.waste,
     ) < 0.00001
   );
@@ -723,12 +742,14 @@ export function professional(s) {
     decisions: s.decisions,
     exportedAt: new Date().toISOString(),
     trace: s.trace ?? { rows: [], dropped: 0 },
-    summary: summarize(s.events),
+    summary: summarize(s.events, s.decisions),
   };
 }
 export function restore(raw) {
   const s = JSON.parse(raw);
-  const legacy = ["0.1.0", "0.2.0", "0.3.0", "0.4.0"].includes(s.version);
+  const legacy = ["0.1.0", "0.2.0", "0.3.0", "0.4.0", "0.5.0"].includes(
+    s.version,
+  );
   if (s.schema !== schema || (!legacy && s.version !== version))
     throw Error("schema");
   const w = s.world;
@@ -751,6 +772,7 @@ export function restore(raw) {
       invalid();
   };
   checkText(s);
+  if (legacy && s.ph === undefined) s.ph = initialPH();
   if (
     !/^[a-z0-9-]{3,40}$/i.test(s.session) ||
     !["pending", "hold", "accept", "reject"].includes(s.intake) ||
@@ -882,6 +904,7 @@ export function restore(raw) {
       (d.mean !== null && !Number.isFinite(d.mean))
     )
       invalid();
+  if (!verifyPH(s)) invalid();
   const base = newState(s.scenario, s.seed);
   if (
     JSON.stringify(base.hidden) !== JSON.stringify(s.hidden) ||

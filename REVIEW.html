@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'"
+    />
+    <title>VIRTULAB 3D · مراجعة جلسات التدريب</title>
+    <style>
+      * {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  color: #122e40;
+  background: #f0f6f6;
+  font:
+    15px/1.65 Tahoma,
+    Arial,
+    sans-serif;
+}
+.wrap {
+  width: min(1160px, 94%);
+  margin: auto;
+}
+header {
+  background: #112f42;
+  color: white;
+  border-bottom: 3px solid #34c6a9;
+}
+header .wrap,
+.intro,
+.actions,
+.bar,
+.rowHead,
+.logo,
+.buttons {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+header .wrap {
+  min-height: 72px;
+}
+.logo {
+  order: 3;
+  margin-right: auto;
+  gap: 8px;
+  font: bold 19px Arial;
+  letter-spacing: 2px;
+}
+.logo b {
+  color: #72edd8;
+}
+.tag + span {
+  color: #b3e3df;
+  font-size: 12px;
+}
+h1,
+h2,
+p,
+h3 {
+  margin: 0;
+}
+h1 {
+  font-size: clamp(23px, 2.3vw, 30px);
+}
+h2 {
+  font-size: 19px;
+}
+h3 {
+  font-size: 16px;
+}
+.intro {
+  justify-content: space-between;
+  margin: 28px 0 20px;
+}
+p,
+small {
+  color: #506d7d;
+}
+button,
+select {
+  background: #06766c;
+  color: white;
+  border: 1px solid transparent;
+  min-height: 42px;
+  cursor: pointer;
+  font: inherit;
+  font-weight: bold;
+  padding: 6px 16px;
+  border-radius: 10px;
+}
+button:focus-visible,
+select:focus-visible,
+summary:focus-visible {
+  outline: 3px solid #c5852c;
+  outline-offset: 2px;
+}
+button:hover {
+  filter: brightness(0.94);
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.light,
+select {
+  border-color: #bbd5d2;
+  background: #fff;
+  color: #106761;
+}
+#notice {
+  border: 1px solid #add8ce;
+  background: #e0f5ef;
+  color: #09554e;
+  padding: 10px 16px;
+  border-radius: 10px;
+}
+#notice.warn {
+  background: #fff3dc;
+  color: #814509;
+  border-color: #eacc99;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin: 18px 0;
+}
+.stat,
+.panel {
+  background: #fff;
+  border: 1px solid #cddfde;
+  border-radius: 14px;
+  overflow: hidden;
+}
+.stat {
+  padding: 15px 19px;
+  position: relative;
+}
+.stat:first-child {
+  color: white;
+  background: #15374b;
+  border-color: #15374b;
+}
+.stat:first-child small {
+  color: #c9eae9;
+}
+.stat b {
+  font: bold 32px Arial;
+  display: block;
+  direction: ltr;
+  text-align: right;
+}
+.stat strong {
+  display: block;
+  padding: 6px 0 1px;
+}
+.stat small {
+  font-size: 13px;
+}
+.stat svg {
+  position: absolute;
+  left: 18px;
+  top: 19px;
+}
+.bar {
+  justify-content: space-between;
+  margin: 22px 0 12px;
+}
+.bar select,
+.buttons button {
+  min-height: 38px;
+  font-size: 14px;
+}
+.grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: 1.14fr 1fr;
+  align-items: start;
+}
+.panel h3,
+.rowHead {
+  padding: 14px 18px;
+  background: #f9fcfc;
+  border-bottom: 1px solid #deebeb;
+}
+.rowHead h3 {
+  border: 0;
+  padding: 0;
+}
+.rowHead {
+  justify-content: space-between;
+}
+.session {
+  padding: 16px 18px;
+  border: 0;
+  border-bottom: 1px solid #e4ecec;
+  border-radius: 0;
+  background: white;
+  color: inherit;
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 1fr;
+  gap: 10px;
+  text-align: right;
+  align-items: center;
+  font-size: 14px;
+}
+.session:last-child {
+  border-bottom: 0;
+}
+.session small,
+.session bdi {
+  display: block;
+  font-weight: normal;
+  font-size: 12px;
+  margin-top: 3px;
+}
+.session.chosen {
+  background: #e4f6f1;
+  box-shadow: inset -4px 0 #088b7b;
+}
+.session:focus-visible {
+  outline-offset: -4px;
+}
+.list {
+  max-height: 565px;
+  overflow: auto;
+}
+.issued,
+.repair {
+  color: #007868;
+}
+.attention,
+.blocked {
+  color: #9f4612;
+}
+.held,
+.rejected {
+  color: #535e9c;
+}
+.empty {
+  color: #65818a;
+}
+.line {
+  padding: 13px 18px;
+  display: flex;
+  align-items: start;
+  gap: 10px;
+  border-bottom: 1px solid #e4ecec;
+}
+.line > span {
+  flex: 1;
+}
+.line bdi {
+  font: bold 12px monospace;
+  white-space: nowrap;
+  padding: 5px 6px;
+  background: #eff5f6;
+  color: #29495a;
+  border-radius: 5px;
+}
+.line bdi:last-child {
+  background: transparent;
+  color: #0b7066;
+}
+.meta {
+  padding: 10px 18px;
+  font-size: 13px;
+  color: #45606d;
+  border-bottom: 1px solid #deebeb;
+}
+.blank {
+  padding: 22px;
+  color: #56717b;
+}
+footer {
+  color: #506d7d;
+  font-size: 14px;
+  margin: 20px 0 36px;
+}
+footer p {
+  margin: 8px 0;
+}
+summary {
+  font-weight: bold;
+  color: #176963;
+  cursor: pointer;
+}
+@media (max-width: 880px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  .stats {
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+  }
+  .stat {
+    padding: 12px;
+  }
+  .stat svg {
+    width: 20px;
+    left: 10px;
+    top: 15px;
+  }
+  .list {
+    max-height: 340px;
+  }
+  .intro {
+    margin-top: 15px;
+  }
+}
+@media (max-width: 510px) {
+  .logo {
+    font-size: 13px;
+    letter-spacing: 1px;
+  }
+  .logo svg {
+    width: 24px;
+  }
+  header .wrap {
+    gap: 6px;
+    font-size: 13px;
+  }
+  .session {
+    padding: 12px 10px;
+    gap: 5px;
+  }
+  .line {
+    padding: 12px;
+    flex-wrap: wrap;
+  }
+  .line > span {
+    min-width: 130px;
+  }
+  .stat small {
+    font-size: 12px;
+  }
+  button,
+  select {
+    padding: 6px 10px;
+  }
+  .buttons {
+    gap: 6px;
+  }
+  .stat strong {
+    font-size: 14px;
+  }
+  .stat b {
+    font-size: 26px;
+  }
+}
+@media print {
+  body {
+    background: white;
+    font-size: 11pt;
+  }
+  .wrap {
+    width: 100%;
+  }
+  .actions,
+  .buttons,
+  footer {
+    display: none;
+  }
+  .list {
+    max-height: none;
+    overflow: visible;
+  }
+  .grid {
+    display: block;
+  }
+  .panel,
+  .stat,
+  .stat:first-child,
+  .stat:first-child small,
+  header,
+  .logo b {
+    color: #15374b;
+    background: white;
+  }
+  .line,
+  .session,
+  .stat {
+    break-inside: avoid;
+  }
+  .panel {
+    margin: 15px auto;
+  }
+  .session:not(.chosen) {
+    display: none;
+  }
+  .stats {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .stat svg {
+    display: none;
+  }
+}
+#localName {
+  overflow-wrap: anywhere;
+  direction: ltr;
+  text-align: right;
+  unicode-bidi: isolate;
+  font-size: 12px;
+}
+@media print {
+  #localName {
+    display: none;
+  }
+}
+
+.causes {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 2px 0 14px;
+}
+.causes button {
+  font-size: 13px;
+  color: #804411;
+  background: #fff9ed;
+  min-height: 33px;
+  padding: 2px 10px;
+  border: 1px solid #e8d8b6;
+}
+.causes button[aria-pressed="true"] {
+  background: #814b16;
+  color: white;
+}
+.causes strong {
+  font-size: 14px;
+}
+@media print {
+  .causes {
+    display: none;
+  }
+  .panel {
+    overflow: visible;
+  }
+  .line,
+  .session {
+    break-inside: avoid;
+  }
+}
+
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <div class="logo" dir="ltr">
+          <svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true">
+            <g transform="skewX(-14) translate(7 0)">
+              <path d="M2 15h7v16H2z" fill="#fff" />
+              <path d="M12 8h7v23h-7z" fill="#2aceb8" />
+              <path d="M22 2h7v29h-7z" fill="#71e8cf" />
+            </g></svg
+          >VIRTULAB <b>3D</b>
+        </div>
+        <span class="tag">مراجعة محلية للمكوّن</span
+        ><span dir="ltr">v0.6.0</span>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="intro">
+        <div>
+          <h1>مراجعة جلسات التدريب</h1>
+          <p>
+            قارن القرارات وتتبع المحاولات والتصحيحات في سجلات النشاط أو النسخ
+            الاحتياطية.
+          </p>
+        </div>
+        <div class="actions">
+          <button type="button" id="pick">اختيار ملفات JSON</button
+          ><button id="sample" class="light">مثال توضيحي</button>
+          <input
+            hidden
+            id="files"
+            type="file"
+            multiple
+            accept=".json,application/json"
+          />
+        </div>
+      </div>
+      <div id="notice" aria-live="polite"></div>
+      <div id="results"></div>
+      <footer>
+        <details>
+          <summary>كيف تُقرأ هذه الأعداد؟</summary>
+          <p>
+            تمثّل الأعداد جلسات وقد تخص عدة جلسات شخصًا واحدًا. يُحسب كل معرّف
+            جلسة مرة واحدة. عند تعدد النسخ يحتفظ البرنامج بأطول سجل إذا اتفقت
+            بدايات الأحداث والقرارات. يعزل النسخ المتعارضة ويستبعد المواقف
+            المجهزة والملفات غير المدعومة. تقارن الأداة الوقائع المهنية فقط.
+          </p>
+          <p>
+            يعني «للمراجعة» وجود ملاحظة مثل حجب طلب إصدار أو خلل في التحقّق.
+            «تصحيح لاحق» يشمل قبول قراءة بعد الانتظار أو عودة الإصدار بعد حجب.
+            يمكن أن تظهر الجلسة في الفئتين معًا. لا تثبت الملاحظة ارتكاب
+            المتكوّن خطأ أو بلوغه الكفاءة. ترمز الشرطة إلى غياب البيانات. افتح
+            رقم الواقعة في مراجعة الجلسة بالمحاكي للاطلاع على تفاصيلها.
+          </p>
+          <p>
+            تضم قائمة الحجب الأسباب المسجّلة التي تتعرّف عليها الأداة عند طلب
+            الإصدار. يُعد السبب مرة واحدة لكل جلسة ولو تكرر، بما في ذلك الحجب
+            الذي تلاه تصحيح. اضغط السبب لتصفية القائمة، واضغطه ثانية لإلغاء
+            التصفية. تعرض البطاقة أحدث 30 سبب حجب مع آخر مرجعين لكل منها وأحدث
+            150 ملاحظة. يشمل التصدير المجموعة كاملة ولا يقتصر على الصفوف
+            المرشحة.
+          </p>
+        </details>
+        <p>
+          تبقى الملفات في ذاكرة الصفحة. كل اختيار يستبدل المجموعة الحالية. حتى
+          60 ملفًا وبمجموع 48 ميغابايت، بحد أقصى 12 ميغابايت للملف. يستبعد
+          التصدير أسماء الملفات والنصوص الحرّة ومعرّفات الجلسات. راجع الملخص قبل
+          مشاركته.
+        </p>
+      </footer>
+    </main>
+    <script>
+      (()=>{function he(e,r=[]){let t=new Map(r.map(a=>[a.id,a])),i=[],s={calibrations:[],checks:[],samples:[],decisions:[],refusals:[],withdrawn:0,discarded:0},o,n,c,m,d,l=0,u,h=(a,p,b)=>i.push({method:a,code:p,events:b});for(let a of e){if(a.actor==="preset"){l++;continue}let p=a.after,b=a.id;if(a.type==="linkRecord"&&(p.match?u&&(h("TH-01","document",[u,b]),u=null):u=b),a.type==="denied"&&p.reason==="volumeError"&&(o=b),(a.type==="empty"||a.type==="control"||a.type==="sample")&&(o=null),a.type==="measure"&&(o&&Number.isFinite(p.calculated)&&h("TH-01","subtraction",[o,b]),o=null,p.optics&&!p.optics.ok&&p.optics.differenceError===0&&h("TH-01","optics",[b])),a.type==="decision"){let y=t.get(b);if(!y)continue;y.issued?(h("TH-01",m?"reissued":"reported",m?[m,b]:[b]),m=null):y.choice==="issue"?(m=b,h("TH-01",y.confidence>=80?"confidence":"blocked",[b])):y.choice==="hold"&&y.release===!1?(m=b,h("TH-01","withheld",[b])):y.choice==="reject"&&y.verdict==="sound"&&h("TH-01","rejected",[b])}if(a.type!=="potentiometry")continue;let{code:v,probe:M}=p;s.withdrawn=p.used,s.discarded=p.discarded,p.accepted||s.refusals.push({id:b,reason:v,action:a.before.action}),v==="unstable"&&(n={id:b,contact:a.before.contact}),a.before.action==="read"&&p.accepted&&(n&&n.contact===a.before.contact&&h("PH-01","stabilized",[n.id,b]),n=null),p.fit&&(s.calibrations.push({id:b,probe:M,lo:p.fit.lo,hi:p.fit.hi,slope:p.fit.slope,efficiency:p.fit.efficiency,status:v}),(v==="slope"||v==="range")&&h("PH-01",v,[b])),(v==="verified"||v==="deviation")&&(s.checks.push({id:b,probe:M,reference:p.ref,result:p.result,deviation:p.error,passed:p.valid}),p.valid?c&&(h("PH-01",M!==c.probe?"probeChange":"newCheck",[c.id,b]),c=null):(c={id:b,probe:M},h("PH-01","deviation",[b]))),v==="measured"&&(s.samples.push({id:b,probe:M,result:p.result,check:p.check,portion:a.before.contact}),p.check||h("PH-01","unverified",[b])),(a.before.action==="issue"||a.before.action==="hold")&&(s.decisions.push({id:b,probe:M,choice:p.choice,issued:p.issued,reason:p.reason,mean:p.mean,spread:p.spread,refs:a.refs.slice()}),p.issued?(h("PH-01",d?"reissued":"reported",d?[d,b]:[b]),d=null):p.ready?h("PH-01","heldReady",[b]):(d=b,h("PH-01",p.choice==="hold"?"withheld":"blocked",[b])))}return{ph:s,observations:i,prepared:l}}var et=[["ADM",-6,9,6,20,"S","البهو والاستقبال","Accueil","Main lobby"],["SMP",6,9,15,20,"W","استقبال العينات","Réception des échantillons","Sample intake"],["STO",-15,9,-6,20,"E","مخزن اللوازم","Magasin","Supplies"],["TRN",-25,9,-15,20,"N","قاعة التكوين","Formation","Training"],["QMS",15,9,25,20,"N","إدارة الجودة","Qualité","Quality office"],["CHM",2.5,-7,14,5,"S","التحاليل الفيزيوكيميائية","Physico-chimie","Physical chemistry"],["PRE",-14,-7,-2.5,5,"S","تحضير العينات","Préparation","Preparation"],["WSH",-25,-1,-14,5,"S","غسل الزجاجيات","Laverie","Glassware wash"],["MET",-25,-7,-14,-1,"N","المترولوجيا","Métrologie","Metrology"],["PHY",14,-1,25,5,"S","التحاليل الفيزيائية","Physique","Physical testing"],["INS",14,-7,25,-1,"N","التحاليل الآلية","Instrumentation","Instrumentation"],["SEN",-25,-20,-16,-11,"S","التحاليل الحسّية","Analyse sensorielle","Sensory analysis"],["ICT",-16,-20,-11.5,-11,"S","المعلوماتية","Informatique","IT"],["MNT",-11.5,-20,-7,-11,"S","الصيانة","Maintenance","Maintenance"],["TEC",-7,-20,-2.5,-11,"S","الخدمات التقنية","Services techniques","Utilities"],["CLD",2.5,-20,7,-11,"S","التخزين المبرد","Stockage au froid","Cold storage"],["SAF",7,-20,11.5,-11,"S","السلامة","Sécurité","Safety"],["ENV",11.5,-20,16,-11,"S","البيئة","Environnement","Environment"],["WST",16,-20,20.5,-11,"S","إدارة النفايات","Déchets","Waste"],["MB",20.5,-20,35,-11,"S","مخبر الأحياء الدقيقة","Microbiologie","Microbiology"]],L=et.map(([e,r,t,i,s,o,...n])=>({id:e,x1:r,z1:t,x2:i,z2:s,side:o,name:n,doorX:e==="MB"?22.75:(r+i)/2,x:(r+i)/2,z:(t+s)/2,area:(i-r)*(s-t)})),Nt=Object.fromEntries(L.map(e=>[e.id,e])),$t={...Object.fromEntries(L.map(e=>[e.id,e.name])),COR:["الممر الداخلي","Circulation","Corridor"],EXT:["الساحة الخارجية","Parvis","Forecourt"]},te=(e,r)=>L.find(t=>e>=t.x1&&e<=t.x2&&r>=t.z1&&r<=t.z2)?.id||(Math.abs(e)>25||Math.abs(r)>20?"EXT":"COR"),V={MB:[21.86,-15.45,-Math.PI/2,-.06],WST:[18.25,-16.5,0,-.27],EXT:[0,30,0,.055],ADM:[0,18,0,-.05],SMP:[10.5,16.46,0,-.18],STO:[-10.5,15.33,0,-.18],CHM:[7.8,3.15,-.155,-.144],PRE:[-8.25,2.29,0,-.22],COR:[.1,7,0,-.04],EXIT:[0,-23,Math.PI,0]};for(let e of L)V[e.id]||(V[e.id]=[e.x,e.z+(e.side==="N"?-1.4:1.4),e.side==="N"?Math.PI:0,-.14]);var me={"PH-01":[4.36,-2.58,0,-.27],"BAL-S":[12.85,18.54,0,-.24],"STO-N":[-10.5,6.65,Math.PI,.09],"MB-ENTRY":[22.75,-8.95,0,.005],"MB-REG":[24.22,-16.75,0,-.18],"MB-REV":[33.5,-16.64,0,-.18],"MB-OPT1":[28.3,-15.45,0,-.16],"MB-OPT2":[30.56,-15.45,0,-.16],"MB-OPT3":[28.3,-15.45,Math.PI,-.16],"MB-OPT4":[30.56,-15.45,Math.PI,-.16]};var z={SMP:{x:10.5,z:13.82,y:.94,room:"SMP",n:5},CHM:{x:9.55,z:.45,y:.94,room:"CHM",n:4},STO:{x:-8.3,z:13.35,y:.94,room:"STO",n:5},shelf:{x:-12.54,z:13.14,y:1.21,room:"STO",n:3,inside:"cabinet"},tray:{x:-8.3,z:13.4,y:.693,room:"STO",n:3,inside:"drawer"},PRE:{x:-8.25,z:0,y:.94,room:"PRE",n:6}},tt=(e,r={})=>{let t=z[e];return Array.from({length:t.n},(i,s)=>[t.x+(s-(t.n-1)/2)*.26,t.y,t.z+(e==="tray"&&r.drawer?.49:0)])},re={sample:["عينة الماء","Échantillon","Water sample","SMP",2,"500 mL · TH"],beaker:["كأس مخبرية","Bécher","Beaker","STO",3,"250 mL"],flask:["دورق مخروطي","Erlenmeyer","Conical flask","shelf",1,"250 mL"],amber:["قارورة عنبرية","Flacon ambré","Amber bottle","shelf",0,"100 mL"],pipette:["ماصة حجمية","Pipette jaugée","Volumetric pipette","tray",1,"25 mL"],vial:["قارورة فارغة","Flacon vide","Empty vial","CHM",3,"100 mL"],cylinder:["مخبار مدرّج","Éprouvette","Cylinder","PRE",1,"100 mL"]},be=()=>Object.fromEntries(Object.entries(re).map(([e,r])=>[e,[r[3],r[4]]]));function ye(e,r,t){if(!Object.hasOwn(re,r))return!1;let[i]=e.items[r],s=z[t];if(t==="tray"&&r!=="pipette"||r==="pipette"&&t==="shelf"||i===t||z[i]?.inside&&!e.open[z[i].inside])return!1;if(t==="hand")return e.hand?!1:(e.hand=r,e.items[r]=["hand",0],!0);if(!s||s.inside&&!e.open[s.inside])return!1;let o=tt(t).findIndex((n,c)=>!Object.values(e.items).some(([m,d])=>m===t&&d===c));return o<0?!1:(e.hand===r&&(e.hand=null),e.items[r]=[t,o],!0)}var rt=[{id:"EQ-314",asset:3},{id:"EQ-208",asset:2}];function q(e){if(e.scenario!=="T06")return{needed:!1,ok:!0,id:0};let r=e.lab.rig,t=e.events.find(i=>i.type==="linkRecord"&&i.after.rig===r&&i.after.match);return{needed:!0,ok:!!t,id:t?.id||0}}function ge(e,r){if(!q(e).needed||q(e).ok)throw Error("done");if(e.lab.flask.kind)throw Error("clearFirst");let t=rt.find(i=>i.id===r);if(!t)throw Error("record");return{code:r,asset:t.asset,rig:e.lab.rig,match:t.asset===e.lab.rig}}var it=.02,ve=[.05,.1,.5],Q=e=>Number.isInteger(e)&&Math.abs(e)<=2,T=e=>Number(e.toFixed(2)),ke=(e,r)=>(55+(e*23+r*17)%124)/100,ie=e=>T((e.optical?.start||0)+e.reading),ne=e=>T(e.final-e.initial),I=e=>Number.isFinite(e)&&e>=0&&e<=50&&T(e)===e;function J(e,r,t,i,s,o){if(![e,r,t,i].every(I)||r<=e||i<=t||!Q(s)||!Q(o))throw Error("scale");let n=T(e-t),c=T(r-i),m=T(c-n),d=s===0&&o===0,l=[n,c,m].every(u=>Math.abs(u)<=it);return{referenceStart:t,referenceEnd:i,initialEye:s,finalEye:o,initialError:n,finalError:c,differenceError:m,aligned:d,accurate:l,ok:d&&l}}var B=e=>!e.optics||e.optics.ok,K=e=>!!e&&e.end&&B(e)&&Math.abs(e.result/200.18-1)<=.03;function Me(e){let r=e.length===2?(e[0].result+e[1].result)/2:null,t=r>0?100*Math.abs(e[0].result-e[1].result)/r:null;return{mean:r,rpd:t,agree:t!=null&&t<=2}}var nt=2400;var st=["view","target","leave","walk","turn","barrier","option","layer","jump","export","print","visibility","hold","release","look","unfocused","return"];function we(e,r){return e===void 0?!0:!!e&&Array.isArray(e.rows)&&e.rows.length<=nt&&Number.isSafeInteger(e.dropped)&&e.dropped>=0&&e.rows.every((t,i)=>t&&Number.isSafeInteger(t.at)&&t.at>=0&&t.at<=864e13&&Number.isInteger(t.after)&&t.after>=1&&t.after<=r&&(!i||t.after>=e.rows[i-1].after)&&st.includes(t.kind)&&typeof t.detail=="string"&&/^[a-zA-Z0-9_.:-]{0,65}$/.test(t.detail)&&Array.isArray(t.pose)&&t.pose.length===4&&t.pose.every(Number.isFinite)&&typeof t.zone=="string"&&/^[A-Z]{2,3}$/.test(t.zone))}function U(e,r=[]){let t={},i={},s=[],o=[],n=[],c=[],m=[],d,l=null,u=0;for(let a of e){if(t[a.type]=(Object.hasOwn(t,a.type)?t[a.type]:0)+1,s.at(-1)!==a.location&&s.push(a.location),(a.type==="sample"||a.type==="control")&&(d=null),a.type==="dose"){let p=a.after.amount;Number.isFinite(p)&&(i[p]=(i[p]||0)+1,u+=p),a.after.colour!==d&&(d=a.after.colour,c.push({id:a.id,colour:d,reading:a.after.flask?.reading}))}a.type==="empty"&&a.before.flask?.recorded===!1&&o.push({id:a.id,kind:a.before.flask.kind,from:a.refs[0]||null}),a.type==="exercise"&&a.target==="DIL-01"&&(l?.after.correct===!1&&a.after.correct===!0&&JSON.stringify(l.before.inputs?.slice(0,3))===JSON.stringify(a.before.inputs?.slice(0,3))&&n.push([l.id,a.id]),l=a),a.type==="denied"&&m.push({id:a.id,action:a.target,reason:a.after.reason})}let h=he(e,r);for(let a of h.ph.refusals)m.push({...a,method:"PH-01"});return m.sort((a,p)=>a.id-p.id),{first:e[0]?.time,last:e.at(-1)?.time,events:e.length,...h,tally:t,zones:s,doses:i,manualReadings:e.filter(a=>a.type==="measure"&&a.after.optics).map(a=>({id:a.id,initial:a.after.initial,final:a.after.final,...a.after.optics})),volumeChecks:e.filter(a=>a.type==="measure"&&a.after.calculated!==void 0).map(a=>({id:a.id,ml:a.after.calculated})),documentChecks:e.filter(a=>a.type==="linkRecord").map(a=>({id:a.id,...a.after})),heldIncrements:e.filter(a=>a.type==="dose"&&a.after.input==="hold").length,indicatedTotalMl:Number(u.toFixed(3)),changes:c,interrupted:o,corrections:n,attempts:m}}function ot(e){if(!e.optics)return e.initial===0&&I(e.final);let r=e.optics;try{let t=J(e.initial,e.final,r.referenceStart,r.referenceEnd,r.initialEye,r.finalEye);return Object.entries(t).every(([i,s])=>r[i]===s)}catch{return!1}}function xe(e){if(!e||e.schema!==1||!["0.1.0","0.2.0","0.3.0","0.4.0","0.5.0","0.6.0"].includes(e.version)||!Array.isArray(e.events)||!e.events.length||e.events.length>5e4||!Array.isArray(e.decisions)||e.decisions.length>e.events.length||typeof e.session!="string"||!we(e.trace,e.events.length))throw Error("format");let r=(i,s=0)=>s>20?!1:!i||typeof i!="object"?typeof i!="number"||Number.isFinite(i):Array.isArray(i)?i.every(o=>r(o,s+1)):Object.entries(i).every(([o,n])=>!["__proto__","prototype","constructor","toString","valueOf"].includes(o)&&r(n,s+1));if(!r(e.events)||!r(e.decisions))throw Error("content");if(!e.events.every((i,s)=>i&&i.id===s+1&&!Object.hasOwn(i,"seq")&&i.type!=="ui"&&i.session===e.session&&typeof i.time=="string"&&Number.isFinite(Date.parse(i.time))&&typeof i.type=="string"&&/^[A-Za-z][A-Za-z0-9-]{0,40}$/.test(i.type)&&typeof i.target=="string"&&i.target.length<80&&typeof i.location=="string"&&/^[A-Z]{2,3}$/.test(i.location)&&Array.isArray(i.refs)&&i.refs.every(o=>Number.isInteger(o)&&o>=1&&o<i.id)&&(!i.pose||Array.isArray(i.pose)&&i.pose.length===4&&i.pose.every(Number.isFinite))&&i.after&&typeof i.after=="object"&&i.before&&typeof i.before=="object"&&(i.type!=="potentiometry"||i.target==="PH-01"&&typeof i.before.action=="string"&&typeof i.after.code=="string"&&typeof i.after.accepted=="boolean"&&Number.isInteger(i.after.probe)&&Number.isFinite(i.after.used)&&Number.isFinite(i.after.discarded))&&(i.type!=="measure"||Number.isFinite(i.after.result)&&ot(i.after))&&(i.type!=="dose"||Number.isFinite(i.after.amount)&&Number.isFinite(i.after.flask?.reading)&&typeof i.after.colour=="string")&&(i.type!=="exercise"||Array.isArray(i.before.inputs)&&i.before.inputs.length===4&&i.before.inputs.every(Number.isFinite)))||e.decisions.some(i=>!Number.isInteger(i?.id)||e.events[i.id-1]?.type!=="decision"||!Array.isArray(i.messages)))throw Error("sequence");return{schema:e.schema,version:e.version,session:e.session,events:e.events,decisions:e.decisions,trace:e.trace}}var _={"TH-01":{missingQC:"غياب ضبط سابق للقياس",qcFail:"فشل الضبط",oneSample:"قياس واحد للعينة",noPair:"غياب قياسَي العينة",idMismatch:"اختلاف الهوية",badIntake:"قبول رغم اختلاف الهوية",unregistered:"قياس دون استلام مستوفٍ",noPPE:"نقص دليل الحماية",readingError:"خطأ في القراءة",eyeLevel:"اختلاف المحاذاة",noFile:"غياب وثيقة السحاحة",fileLate:"تأخر ربط الوثيقة",disagree:"اختلاف القياسين",valueMismatch:"اختلاف القيمة المنقولة"},"PH-01":{slope:"كفاءة الميل",range:"مجال المعايرة",calibration:"معايرة غير مكتملة",noCheck:"غياب التحقّق المستقل",deviation:"فشل التحقّق",duplicate:"غياب جزأين مستقلين",identity:"دليل الاستلام",outside:"قراءة خارج المجال",spread:"اختلاف القراءتين"}};function at(e,r){let t=[];function i(s,o,n,c){!Object.hasOwn(_[s],o)||typeof o!="string"||t.push({method:s,code:o,id:n,refs:c.filter(m=>Number.isInteger(m)&&m>0&&m<n).slice(-6)})}for(let s of e.decisions)if(!(s.choice!=="issue"||s.issued))for(let o of s.messages)o?.level==="stop"&&i("TH-01",o.rule,s.id,Array.isArray(o.refs)?o.refs:[]);for(let s of r.decisions)s.choice==="issue"&&!s.issued&&i("PH-01",s.reason,s.id,s.refs);return t.sort((s,o)=>s.id-o.id)}var lt=new Set(["document","subtraction","reissued","stabilized","probeChange","newCheck"]),ct=new Set(["confidence","blocked","deviation","slope","range","unverified","optics"]),dt=e=>lt.has(e)?"repair":ct.has(e)?"attention":"decision",Ee=e=>JSON.stringify(e,(r,t)=>t&&typeof t=="object"&&!Array.isArray(t)?Object.fromEntries(Object.keys(t).sort().map(i=>[i,t[i]])):t);function Se(e,r){return e.length<=r.length&&e.every((t,i)=>t===r[i])}function Ae(e,r){return Se(e.events,r.events)&&Se(e.decisions,r.decisions)}var ft=e=>e?e.issued===!0?"issued":e.choice==="issue"?"blocked":e.choice==="hold"?"held":e.choice==="reject"?"rejected":null:null;function ut(e){let r=U(e.events,e.decisions),t=r.observations.map(({method:s,code:o,events:n})=>({method:s,code:o,events:n,kind:dt(o)})),i=s=>({count:s.length,last:ft(s.at(-1)),ref:s.at(-1)?.id||null});return{version:e.version,events:e.events.length,attempts:["0.1.0","0.2.0"].includes(e.version)?null:r.attempts.length,TH:i(e.decisions),PH:i(r.ph.decisions),notes:t,stops:at(e,r.ph)}}function W(){let e=new Map,r=[],t=[],i=0;function s(n){let c=++i;try{let m=JSON.parse(n),d=xe(m);if(!/^[a-z0-9-]{3,40}$/i.test(d.session)||d.events[0].type!=="start")throw Error("session");if(d.events.some(a=>a.actor==="preset")||m.synthetic===!0){t.push(c);return}let l=d.events.filter(a=>a.type==="decision");if(l.length!==d.decisions.length||l.some((a,p)=>a.id!==d.decisions[p].id||typeof d.decisions[p].issued!="boolean"||d.decisions[p].choice!==a.after.choice))throw Error("decisions");let u={events:d.events.map(Ee),decisions:d.decisions.map(Ee),row:ut(d),slot:c},h=e.get(d.session);if(!h){e.set(d.session,{best:u,slots:[c],conflict:!1});return}if(h.slots.push(c),h.conflict||Ae(u,h.best))return;Ae(h.best,u)?h.best=u:h.conflict=!0}catch{r.push(c)}}function o(){let n=[],c=[],m=[];for(let{slots:h,best:a,conflict:p}of e.values()){if(p){c.push(h);continue}m.push(...h.filter(b=>b!==a.slot)),n.push({file:a.slot,...a.row})}let d=h=>n.filter(a=>a.notes.some(p=>p.kind===h)).length,l=new Map;for(let h of n){let a=new Set;for(let{method:p,code:b}of h.stops){let v=p+"/"+b;a.has(v)||(a.add(v),l.has(v)||l.set(v,{method:p,code:b,sessions:0}),l.get(v).sessions++)}}return{format:"virtulab-study-v1",totals:{files:i,sessions:n.length,attention:d("attention"),repairs:d("repair"),dual:n.filter(h=>h.PH.count&&h.TH.count).length},reasons:[...l.values()].sort((h,a)=>a.sessions-h.sessions),excluded:{invalid:[...r],duplicates:m,conflicts:c,prepared:[...t]},rows:n}}return{ingest:s,finish:o}}var $e=["b4","b7","b10","check","sample"],ae=()=>({probe:1,mode:"normal",clean:!1,rinse:0,cup:null,points:[],fit:null,check:null,pair:[],used:0,last:null,report:null}),P=(e,r=2)=>Number(e.toFixed(r)),se=(...e)=>[...new Set(e.filter(Boolean))],He=e=>e%2===1,Pe=e=>He(e)?[7.2,8.8]:[5.2,6.8],Ce=e=>He(e)?8:6;function Te(e,r){if(r==="check")return Ce(e);if(r==="sample")return P(Pe(e)[0]+(e*29+105)%161/100);if(["b4","b7","b10"].includes(r))return Number(r.slice(1));throw Error("medium")}var oe=e=>e?.kind==="sample"?25:0,pt=e=>e.used-oe(e.cup),Ie=(e,r)=>{let t=Pe(r),i=e.fit;return i?i.slopeOK?i.lo>t[0]||i.hi<t[1]?"range":e.check?e.check.valid?e.pair.length<2?"duplicate":e.pair.some(s=>s.result<i.lo||s.result>i.hi)?"outside":Math.abs(Math.round(e.pair[0].result*100)-Math.round(e.pair[1].result*100))>5?"spread":"ready":"deviation":"noCheck":"slope":"calibration"};function Oe(e,r,t=0){let i=Ie(e,r);i==="ready"&&(!t||e.pair.some(o=>o.intake!==t))&&(i="identity");let s=e.pair.map(o=>Math.round(o.result*100));return{reason:i,ready:i==="ready",mean:s.length===2?Math.round((s[0]+s[1])/2)/100:null,spread:s.length===2?Math.abs(s[0]-s[1])/100:null,refs:se(...e.points.map(o=>o.id),e.check?.id,...e.pair.map(o=>o.id),t)}}function ht(e,r){let t=e.cup,i=Te(r,t.kind),s=t.kind==="sample",o=((r*13+e.probe*11)%21-10)/4,n=e.mode==="weak"?51.4:58.48+(r+e.probe)%8*.06,c=s?e.used/25%2?-.01:.01:0,m=e.mode==="drift"&&(s||t.kind==="check")?.18:0;return P(o-n*(i+c+m-7),3)}var Ne=e=>["b4","b7","b10"].includes(e);function mt(e,r,t=1800){if(!e.cup)return null;let i=Math.max(0,Math.min(1,t/1800)),s=ht(e,r),o=e.cup.startMV,n=i===1?0:(o-s)*((Math.exp(-5*i)-Math.exp(-5))/(1-Math.exp(-5)))+Math.sin(7*i)*(1-i)*.4,c=P(s+n,3),m=e.fit?P(e.fit.lo+(e.fit.lowMV-c)/e.fit.slope):null;return{mv:c,result:m,stable:i===1}}function bt(e){let r=e.events[e.intakeEvent-1],t=e.events[r?.refs?.[0]-1];return r?.type==="intake"&&r.after.status==="accept"&&t?.type==="inspect"&&t.after.order===e.sampleId&&t.after.label===e.sampleId&&!e.hidden.mismatch?r.id:0}function yt(e,r=Date.now()){let t=e.events[e.ph.cup?.id-1]?.time;return e.ph.cup?.recorded?1800:t?Math.max(0,Math.min(1800,Math.floor(r-Date.parse(t)))):0}function Re(e,r,t){return{action:r,probe:e.ph.probe,contact:e.ph.cup?.id||0,elapsed:r==="read"?t??yt(e):0,ppe:e.world.ppe,intake:bt(e),atBench:e.world.items.sample[0]==="CHM",available:e.lab.stock.sample}}var gt=[...$e,"read","rinse","clear","weak","drift","replace","hold","issue"];function je(e,r,t,i){let{action:s,elapsed:o,intake:n,ppe:c,atBench:m,available:d}=i;if(!gt.includes(s)||!Number.isInteger(o)||o<0||o>1800||s!=="read"&&o!==0||e.probe!==i.probe||i.contact!==(e.cup?.id||0)||typeof c!="boolean"||typeof m!="boolean"||!Number.isInteger(n)||n<0||n>=t||!Number.isInteger(d)||d<0||d>500)throw Error("phInput");let l=structuredClone(e),u=l.cup;function h(y,x={},w=[],S=!0){let E={code:y,accepted:S,probe:l.probe,temperature:25,used:l.used,discarded:pt(l),...x};return l.last={id:t,code:y,accepted:S},{p:l,after:E,refs:se(...w)}}let a=y=>h(y,{kind:u?.kind||null},[u?.id],!1);if(["issue","hold"].includes(s)){let{refs:y,...x}=Oe(l,r,n),w=s==="issue"&&x.ready,S=w?"issued":s==="issue"?"blocked":x.ready?"heldReady":"held",E={id:t,choice:s,issued:w,...x,refs:y,probe:l.probe};return l.report=E,h(S,E,y)}if(["weak","drift","replace","clear"].includes(s)){let y=Oe(l,r,n);return Object.assign(l,ae(),{probe:e.probe+(s==="clear"?0:1),mode:s==="clear"?e.mode:s==="replace"?"normal":s,used:e.used}),h(s==="clear"?"cleared":s==="replace"?"replaced":"challenge",{},se(...y.refs,u?.id))}if(!c)return a("ppe");if(s==="rinse")return l.cup=null,l.clean=!0,l.rinse=t,h("rinsed",{unused:!!u&&!u.recorded},[u?.id]);if($e.includes(s)){if(u||!l.clean)return a("rinseFirst");if(s==="sample"){if(!m)return a("location");if(!n)return a("identity");if(d<25)return a("stock")}if(!Ne(s)&&!l.fit)return a("calibration");let y=0;return l.cup={kind:s,id:t,recorded:!1,startMV:y,intake:s==="sample"?n:0},l.clean=!1,s==="sample"&&(l.used+=25),h("immersed",{kind:s,ml:oe(l.cup),remaining:d-oe(l.cup)},[l.rinse,l.cup.intake])}if(!u)return a("empty");if(u.recorded)return a("sealed");if(o<1800)return a("unstable");if(u.kind==="sample"&&(!n||n!==u.intake))return a("identity");let{mv:p,result:b}=mt(l,r);if(Ne(u.kind)){let y=Te(r,u.kind);if(l.points.length===2)return a("clearFirst");if(l.points[0]?.ref===y)return a("sameBuffer");if(l.cup.recorded=!0,l.points.push({id:t,ref:y,mv:p}),l.points.length===2){let[w,S]=[...l.points].sort((F,D)=>F.ref-D.ref),E=P((w.mv-S.mv)/(S.ref-w.ref),6),H=P(100*E/59.16,2);l.fit={lo:w.ref,hi:S.ref,lowMV:w.mv,slope:E,efficiency:H,slopeOK:H>=95&&H<=101}}let x=l.fit?l.fit.slopeOK?Ie(l,r)==="range"?"range":"calibrated":"slope":"first";return h(x,{kind:u.kind,mv:p,ref:y,fit:l.fit},[u.id,l.points.length===2&&l.points[0].id])}l.cup.recorded=!0;let v=[u.id,...l.points.map(y=>y.id)];if(u.kind==="check"){let y=Ce(r),x=P(b-y),w=Math.abs(x)<=.05;return l.check={id:t,result:b,ref:y,error:x,valid:w},l.pair=[],h(w?"verified":"deviation",{kind:u.kind,mv:p,...l.check},v)}let M={id:t,kind:u.kind,mv:p,result:b,check:l.check?.id||0,intake:u.intake};return l.pair=[...l.pair,M].slice(-2),h("measured",M,[...v,M.check,u.intake])}var ze="0.6.0",Le=1,O=(e,r=4)=>Number(e.toFixed(r)),vt={sample:500,control:300,edta:250,buffer:40,indicator:4,water:500};function kt(e,r,t){if(![e,r,t].every(Number.isFinite)||e<=0||r<0||t<=0)throw RangeError("Invalid concentration or volume");return 100090*e*r/t}var qe=()=>({kind:null,aliquot:0,water:0,buffer:0,indicator:0,reading:0,actual:0,mixed:!1,protected:!0,accepted:!1,history:[],recorded:!1}),Mt=()=>Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8);function Be(e="T01",r=17){if(!["T01","T02","T03","T05","T06","blind"].includes(e)||!Number.isInteger(r)||r<0||r>99999)throw Error("Scenario");let t=e==="blind"?["T01","T02","T03","T05"][(r*17+3)%4]:e,i={schema:Le,version:ze,session:Mt(),started:new Date().toISOString(),scenario:e,seed:r,world:{pose:[...V.EXT],open:{},hand:null,items:be(),ppe:!1,night:!1},hidden:{sample:O((6+(r*31+7)%91/10)*20.018,5),mismatch:["T02","T05"].includes(t),factor:["T03","T05"].includes(t)?.9:1},sampleId:"EAU-"+String(r).padStart(5,"0"),checked:0,intake:"pending",lab:{stock:{...vt},waste:0,rig:1,flask:qe(),results:[]},ph:ae(),events:[],decisions:[]};return k(i,"start","session",{},{seed:r,scenario:e},"system"),i}function k(e,r,t,i={},s={},o="learner",n=[]){let c=new Date().toISOString(),m={id:e.events.length+1,session:e.session,time:c,actor:o,location:te(...e.world.pose),pose:e.world.pose.map(d=>O(d,3)),type:r,target:t,before:structuredClone(i),after:structuredClone(s),refs:[...n]};return e.events.push(m),m.id}function De(e,r,t,i=!1){let s=[...e.world.items[r]];return ye(e.world,r,t)?(k(e,i?"dispatch":t==="hand"?"take":"place",r,s,e.world.items[r]),!0):!1}function Ve(e){return e.checked=k(e,"inspect","sample",{},{order:e.sampleId,label:e.hidden.mismatch?e.sampleId+"-B":e.sampleId,sealed:!0}),e.checked}function Qe(e,r){if(!["accept","reject","hold"].includes(r))throw Error("decision");let t=k(e,"intake","sample",{status:e.intake},{status:r},"learner",e.checked?[e.checked]:[]);e.intake=r,e.intakeEvent=t}function ce(e){let r=e.events[e.intakeEvent-1];return r?.type==="intake"&&r.after.status==="accept"&&r.refs.length?r.refs[0]:0}function wt(e){return O(e.aliquot+e.buffer+e.indicator+e.water+e.actual)}function le(e){let r=e.lab.flask;if(!r.kind)return"empty";if(!r.indicator)return"clear";if(!r.buffer||!r.mixed)return"uncertain";let t=Je(e)-r.actual;return t>.45?"red":t>1e-6?"purple":"blue"}function Je(e){let r=e.lab.flask;return(r.kind==="control"?200.18:e.hidden.sample)*r.aliquot/1000.9}function xt(e){return e.lab.rig===1?e.hidden.factor:1}function Fe(e){let{actual:r,optical:t,...i}=e;return t&&(i.manual=!0),delete i.history,i}function X(e,r,t){if(!Number.isFinite(t)||t<=0||e[r]<t-1e-7)throw Error("stock");e[r]=O(e[r]-t,6)}function R(e,r,t,i="single",s=void 0){let o=e.lab,n=o.flask,c=o.stock;if(r==="linkRecord"){let l=ge(e,t),u=e.events.find(h=>h.type==="replace");return k(e,"linkRecord","burette",{rig:o.rig},l,"learner",u?[u.id]:[])}if(r==="meter"){if(n.kind)throw Error("clearFirst");if(![0,1].includes(t))throw Error("scale");let l=!!o.manual;return o.manual=!!t,o.eye=0,k(e,"meter","burette",{manual:l},{manual:o.manual})}if(r==="aim"){if(!o.manual||!Q(t))throw Error("scale");let l=o.eye;return o.eye=t,k(e,"aim","burette",{eye:l},{eye:t})}if(r==="valve"){if(!ve.includes(t))throw Error("range");let l=o.step||.05;return o.step=t,k(e,"valve","burette",{step:l},{step:t})}let m={flask:Fe(n),stock:{...c},waste:o.waste,rig:o.rig};if(r==="empty"){if(!n.kind)throw Error("empty");return o.waste=O(o.waste+wt(n)),o.flask=qe(),k(e,"empty","waste",m,{waste:o.waste},"learner",n.history)}if(r==="replace"){if(n.kind)throw Error("clearFirst");if(o.rig>1)throw Error("noSpare");return o.rig++,k(e,"replace","burette",{rig:1},{rig:2})}if(n.recorded)throw Error("clearFirst");if(r==="sample"||r==="control"){if(n.kind)throw Error("clearFirst");if(r==="sample"&&e.world.items.sample[0]!=="CHM")throw Error("needSample");if(![25,50].includes(t))throw RangeError("volume");X(c,r,t),n.kind=r,n.aliquot=t,n.accepted=!!ce(e),n.intakeEvent=e.intakeEvent||0,o.manual&&(n.optical={start:ke(e.seed,e.events.length+1),first:null,eye:null})}else{if(!n.kind)throw Error("needAliquot");switch(r){case"buffer":case"indicator":case"water":{if(n[r])throw Error("done");let l={buffer:2,indicator:.05,water:25}[r];X(c,r,l),n[r]=l,n.mixed=!1;break}case"mix":n.mixed=!0;break;case"initial":{if(!n.optical||n.optical.first!=null||n.reading)throw Error("done");if(!I(t)||t===50)throw Error("scale");n.optical.first=t,n.optical.eye=o.eye;let l=k(e,"initial","burette",{rig:o.rig},{entered:t,eye:o.eye},"learner",[n.history.at(-1)]);return n.history.push(l),l}case"dose":{if(n.optical&&n.optical.first==null)throw Error("startMissing");if(![.05,.1,.5,1,5].includes(t)||ie(n)+t>50.00001)throw Error("range");let l=O(xt(e)*t);X(c,"edta",l),n.actual=O(n.actual+l),n.reading=O(n.reading+t);break}case"measure":{if(n.reading===0)throw Error("zero");let l=n.optical,u=l?l.first:0,h=l?t:n.reading,a=l?J(u,h,l.start,ie(n),l.eye,o.eye):null;if(s!==void 0&&(!l||!I(s)||s!==ne({initial:u,final:h})))throw Error("volumeError");let p=O(kt(.01,ne({initial:u,final:h}),n.aliquot),3),b={kind:n.kind,rig:o.rig,aliquot:n.aliquot,water:n.water,initial:u,final:h,...a?{optics:a}:{},...s===void 0?{}:{calculated:s},unit:"mg/L as CaCO3",result:p,colour:le(e),protected:n.protected,accepted:n.accepted},v=le(e)==="blue"&&n.actual-Je(e)<=.100001,M=k(e,"measure",n.kind,{},b,"learner",n.history);return o.results.push({...b,id:M,end:v}),n.recorded=!0,M}default:throw Error("action")}}["buffer","indicator","dose"].includes(r)&&!e.world.ppe&&(n.protected=!1);let d=k(e,r,r==="dose"?"burette":n.kind,m,{flask:Fe(n),stock:{...c},ppe:e.world.ppe,colour:le(e),amount:t??null,...r==="dose"?{input:i}:{}},"learner",n.history.length?[n.history.at(-1)]:[]);return n.history.push(d),d}function Ke(e,r,t){let i=Re(e,r,t),s=je(e.ph,e.seed,e.events.length+1,i),o=s.p.used-e.ph.used;return o&&X(e.lab.stock,"sample",o),e.ph=s.p,k(e,"potentiometry","PH-01",i,s.after,"learner",s.refs)}function Et(e){let r=[],t=(f,C,A)=>r.push({rule:f,level:C,refs:[...new Set(A.filter(Boolean))]}),i=e.lab,s=e.events,o=s.filter(f=>f.type==="inspect"),n=!!ce(e)&&!e.hidden.mismatch;o.length&&t(e.hidden.mismatch?"idMismatch":"idMatch",e.hidden.mismatch?"stop":"ok",[e.checked]),e.intakeEvent&&(s[e.intakeEvent-1].refs.length?e.hidden.mismatch&&e.intake==="accept"?t("badIntake","stop",[e.checked,e.intakeEvent]):e.hidden.mismatch?t("goodHold","ok",[e.checked,e.intakeEvent]):n&&t("accepted","ok",[ce(e),e.intakeEvent]):t("notChecked","warn",[e.intakeEvent]));let c=s.filter(f=>["buffer","indicator","dose"].includes(f.type)&&!f.after.ppe);c.length&&t("noPPE","stop",c.map(f=>f.id));let m=i.results.filter(f=>f.rig===i.rig),d=m.filter(f=>f.kind==="control").at(-1),l=m.filter(f=>f.kind==="sample").slice(-2),u=q(e),h=!u.needed||u.ok&&(!d||s[d.id-1].refs[0]>u.id);if(u.needed){let C=s.filter(A=>A.type==="linkRecord").filter(A=>!A.after.match);C.length&&t("fileMismatch","warn",C.map(A=>A.id)),t(u.ok?h?"fileOK":"fileLate":"noFile",h?"ok":"stop",[u.id,d?.id,...s.filter(A=>A.type==="replace").map(A=>A.id),!u.ok&&1])}let a=h&&K(d),p=[d,...l].filter(Boolean),b=p.filter(f=>f.optics),v=b.filter(f=>!f.optics.aligned),M=b.filter(f=>!f.optics.accurate);v.length&&t("eyeLevel","stop",v.map(f=>f.id)),M.length&&t("readingError","stop",M.map(f=>f.id)),b.length&&b.every(B)&&t("readingOK","ok",b.map(f=>f.id)),d&&t(K(d)?"qcPass":"qcFail",K(d)?"ok":"stop",[d.id]);let y=p.filter(f=>f.calculated!==void 0);y.length&&t("volumeOK","ok",y.map(f=>f.id));let x=s.filter(f=>f.type==="denied"&&f.after.reason==="volumeError");x.length&&t("volumeRetry","warn",x.map(f=>f.id));let w=i.results.filter(f=>!f.end);w.length&&t("endpointError","warn",w.map(f=>f.id));let S=i.results.find(f=>f.rig===1&&f.kind==="control"&&f.end&&B(f)&&e.hidden.factor!==1);S&&t("rigFault","system",[S.id,...s.filter(f=>f.type==="replace").map(f=>f.id)]);let E=l.map(f=>f.id),{mean:H,agree:F,rpd:D}=Me(l);H!=null&&t(F?"agree":"disagree",F?"ok":"stop",E),l.length&&!l.every(f=>f.accepted)&&t("unregistered","stop",E);let fe=a&&l.every(f=>f.id>d.id);l.length&&!fe&&t("missingQC","stop",[d?.id,...E]);let ee=s.filter(f=>f.type==="empty"&&f.before.flask?.kind==="control"&&!f.before.flask.recorded&&f.id>(d?.id||s.filter(C=>C.type==="replace").at(-1)?.id||0)).at(-1);ee&&t("unfinishedQC","warn",[ee.refs[0],ee.id]),l.length===1&&t("oneSample","stop",E),a&&l.length===0&&t("noPair","stop",[d.id]);let ue=!!(n&&fe&&F&&l.every(f=>f.end&&f.accepted&&B(f))),pe=!c.length;return{valid:ue,safe:pe,release:ue&&pe,mean:H==null?null:O(H,2),rpd:D==null?null:O(D,3),messages:r,refs:[u.id,e.intakeEvent,e.checked,d?.id,...E,...c.map(f=>f.id)].filter(Boolean)}}function Ue(e,r,t,i,s=null){if(!["issue","hold","reject"].includes(r)||!Number.isFinite(t)||t<0||t>100)throw Error("decision");let o=Et(e);if(s!==null){if(!Number.isFinite(s)||s<0||s>1e6)throw Error("reported");o.mean!=null&&(o.transcription=Math.abs(s-o.mean)<=.050001,o.transcription||(o.release=!1))}let n=r==="issue"?o.release?"sound":"unsupported":r==="reject"?e.hidden.mismatch&&e.checked?"sound":"insufficient":o.release?"reconsider":"precaution",c=k(e,"decision","report",{},{choice:r,confidence:t,reported:s,memo:String(i).slice(0,500)},"learner",o.refs);o.transcription!=null&&o.messages.push({rule:o.transcription?"valueOK":"valueMismatch",level:o.transcription?"ok":"stop",refs:[c,...e.lab.results.filter(d=>d.kind==="sample"&&d.rig===e.lab.rig).slice(-2).map(d=>d.id)]});let m={...o,choice:r,confidence:t,reported:s,verdict:n,id:c,rig:e.lab.rig,issued:r==="issue"&&o.release};return e.decisions.push(m),m}function _e(e){return{purpose:"Educational simulation only | محاكاة تعليمية فقط",schema:Le,version:ze,session:e.session,started:e.started,scenario:e.scenario,seed:e.seed,sampleId:e.sampleId,events:e.events,decisions:e.decisions,exportedAt:new Date().toISOString(),trace:e.trace??{rows:[],dropped:0},summary:U(e.events,e.decisions)}}function We(){return[1,2,3].map(e=>{let r=Be("T01",17);Ve(r),Qe(r,"accept"),De(r,"sample","CHM",!0),r.world.pose=[...me["PH-01"]],r.world.ppe=!0,k(r,"protection","PPE",{active:!1},{active:!0});let t=(o,n=1800)=>Ke(r,o,o==="read"?n:0),i=(o,n=!1)=>{t("rinse"),t(o),n&&t("read",400),t("read")};if(e===1){for(let o=0;o<2;o++){o&&R(r,"empty"),R(r,"sample",50);for(let n of["buffer","indicator","mix"])R(r,n);for(let n of[5,5,1,1,1,.5,.1,.1,.1,.1])R(r,"dose",n);R(r,"measure")}Ue(r,"issue",85,""),t("drift")}e===3&&t("weak"),i("b7",e===2),i("b10"),e===3?t("hold"):(i("check"),e===1&&(t("hold"),t("replace"),i("b7"),i("b10"),i("check")),i("sample"),e===2&&t("issue"),i("sample"),t("issue"));let s=_e(r);return s.session="demo-"+e,s.events.forEach((o,n)=>{o.session=s.session,o.time=new Date(Date.UTC(2026,11,19,9,e*5,2*n)).toISOString()}),s.started=s.events[0].time,s.exportedAt=s.events.at(-1).time,delete s.summary,s})}var g=e=>document.getElementById(e),St={document:"تطابق معرّف الجهاز بعد محاولة ربط غير مطابقة.",subtraction:"صُحّح حساب الفرق على الجزء نفسه.",optics:"الفرق صحيح مع ملاحظة على المحاذاة أو القراءة.",reissued:"صدرت نتيجة بعد تعليق أو حجب سابق.",reported:"صدرت نتيجة تدريبية.",blocked:"طُلب إصدار النتيجة دون استيفاء الأدلة.",confidence:"حُجب طلب الإصدار رغم ثقة معلنة لا تقل عن 80٪.",withheld:"عُلّقت النتيجة مع نقص في الأدلة.",rejected:"رُفضت العينة بعد ثبوت اختلاف الهوية.",stabilized:"أُعيدت القراءة بعد استقرار الجزء نفسه.",probeChange:"نجح التحقّق بعد استبدال القطب عقب تحقّق فاشل.",newCheck:"نجح تحقّق لاحق على القطب نفسه.",unverified:"سُجّلت قراءة قبل التحقّق المستقل.",heldReady:"عُلّقت النتيجة رغم اكتمال الأدلة.",slope:"كفاءة الميل خارج حدود التمرين.",range:"نقطتا المعايرة لا تحيطان بالمجال المتوقع.",deviation:"تجاوز خطأ محلول التحقّق حدّ التمرين."},$,j,N="all",Ge=[],G=0,At={issued:"صدرت",blocked:"حُجبت",held:"عُلّقت",rejected:"رُفضت",none:"دون قرار"},Xe=e=>String(e).padStart(2,"0"),Z=(e,r,t,i,s)=>`<div class="stat"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="${s}" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="${i}"/></svg><b>${e}</b><strong>${r}</strong><small>${t}</small></div>`;function de(e,r,t=[]){$={...e,synthetic:r},Ge=t;let i=e.totals,{duplicates:s,invalid:o,conflicts:n,prepared:c}=e.excluded,m=u=>u.map(h=>"#"+h).join("، "),d=[o.length&&"ملف غير مدعوم أو غير مكتمل "+m(o),s.length&&"تكرار أو نسخة أقصر "+m(s),...n.map(u=>"تعارض "+m(u)),c.length&&"إعداد آلي "+m(c)].filter(Boolean),l=r?"عرض توضيحي من ثلاث جلسات اصطناعية. اختيار ملفاتك يستبدل المثال بالكامل.":`الملفات المختارة ${i.files}. ${d.join(" • ")}`;g("notice").textContent=l,g("notice").className=d.length?"warn":"",g("results").innerHTML=`<section class="stats">
+ ${Z(i.sessions,"جلسات مستقلة","بعد استبعاد النسخ المكررة","M4 6h16v15H4zM8 3h8v5H8zM8 13h8M8 17h5","#76e4d0")}
+ ${Z(i.attention,"للمراجعة","تتضمن دليلًا يحتاج إلى تفسير","M12 3L2 21h20L12 3zM12 10v4M12 17v.1","#b16b28")}
+ ${Z(i.repairs,"تصحيح لاحق","تضم محاولة وتغييرًا مؤيدًا بدليل","M21 12a9 9 0 1 1-4-7M8 11l4 4 9-10","#078274")}
+ ${Z(i.dual,"التحليلان معًا","قرار لكل من الصلابة وpH","M2 3h8v18H2zM14 3h8v18h-8zM5 8h2M17 8h2M5 12h2M17 12h2","#327392")}
+ </section>
+ <div class="bar"><h2>آخر قرار لكل تحليل</h2><div class="buttons">
+ <select id="filter" aria-label="عرض الجلسات"><option value="all">كل الجلسات</option><option value="attention">للمراجعة</option><option value="repair">تصحيح لاحق</option><option value="dual">التحليلان معًا</option></select>
+ <button class="light" id="print">طباعة المحدّد</button><button id="save">تصدير ملخص المجموعة</button>
+ <button class="light" id="clear">مسح العرض</button></div></div>
+ <div class="causes" id="causes"></div>
+ <div class="grid"><section class="panel"><h3>الجلسات حسب ترتيب الملفات</h3><div class="list" id="rows"></div></section>
+ <section class="panel" id="details" aria-live="polite"></section></div>`,N="all",j=0,g("save").disabled=!i.sessions,g("filter").onchange=u=>{N=u.target.value,j=0,Y()},g("clear").onclick=()=>{G++,de(W().finish(),!1),g("notice").textContent="مُسحت المجموعة من العرض. ملفاتك الأصلية محفوظة على جهازك."},g("print").onclick=()=>window.print(),g("save").onclick=()=>{let u=document.createElement("a");u.href=URL.createObjectURL(new Blob([JSON.stringify($,null,2)],{type:"application/json"})),u.download=$.synthetic?"VIRTULAB-study-example.json":"VIRTULAB-study.json",u.click(),setTimeout(()=>URL.revokeObjectURL(u.href),3e4)},Y()}var Ze=(e,r)=>`<span class="${r.last||"empty"}">${At[r.last||"none"]}<bdi>${e} ${r.ref?"· E"+r.ref:""}</bdi></span>`;function Y(){let e=$.reasons.find(n=>n.method+"/"+n.code===N),r=g("filter").querySelector("[data-pinned]");if(r&&r.remove(),e){let n=document.createElement("option");n.value=N,n.dataset.pinned="1",n.textContent="حسب سبب الحجب",g("filter").append(n)}g("filter").value=N,g("causes").innerHTML=$.reasons.length?"<strong>أسباب الحجب حسب عدد الجلسات</strong>"+$.reasons.map(n=>`<button title="اختيار السبب أو إلغاء اختياره" aria-pressed="${n===e}" data-reason="${n.method}/${n.code}"><bdi>${n.method==="PH-01"?"pH":"TH"}</bdi> · ${_[n.method][n.code]} (${n.sessions})</button>`).join(""):"",g("causes").onclick=n=>{let c=n.target.closest("[data-reason]");c&&(N=N===c.dataset.reason?"all":c.dataset.reason,j=0,Y(),g("causes").querySelector('[data-reason="'+c.dataset.reason+'"]').focus({preventScroll:!0}))};let t=$.rows.filter(n=>e?n.stops.some(c=>c.method===e.method&&c.code===e.code):N==="all"||(N==="dual"?n.TH.count&&n.PH.count:n.notes.some(c=>c.kind===N))),i=t.find(n=>n.file===j)||t[0];if(j=i?.file,g("print").disabled=!i,g("rows").innerHTML=t.map(n=>`<button class="session ${n===i?"chosen":""}" aria-pressed="${n===i}" data-slot="${n.file}"><span>ملف ${Xe(n.file)}<small>الوقائع ${n.events} · الملاحظات ${n.notes.length}</small></span>${Ze("TH",n.TH)}${Ze("pH",n.PH)}</button>`).join("")||'<p class="blank">لا توجد جلسات تطابق هذا الاختيار.</p>',g("rows").onclick=n=>{let c=n.target.closest("[data-slot]");c&&(j=Number(c.dataset.slot),Y(),g("rows").querySelector(".chosen").focus({preventScroll:!0}))},!i){g("details").innerHTML='<p class="blank">اختر ملفات نشاط أو نسخًا احتياطية صالحة، أو غيّر مرشّح العرض.</p>';return}let s=i.notes.slice(-150).reverse(),o=i.stops.slice(-30).reverse().map(n=>`<div class="line attention"><bdi>${n.method}</bdi><span>حجب الإصدار · ${_[n.method][n.code]}</span><bdi dir="ltr">${n.refs.slice(-2).map(c=>"E"+c).join(" · ")}${n.refs.length?" → ":""}E${n.id}</bdi></div>`).join("");g("details").innerHTML=`<div class="rowHead"><h3>أدلة الملف ${Xe(i.file)}</h3><small dir="ltr">v${i.version}</small></div><div class="meta">أوامر مرفوضة &nbsp; ${i.attempts??"—"} &nbsp; · &nbsp; القرارات &nbsp; ${i.TH.count+i.PH.count} ${i.notes.length>150?" · آخر 150 ملاحظة":""}<div id="localName"></div></div>
+ <div class="list">${o}${s.map(n=>`<div class="line ${n.kind}"><bdi>${n.method}</bdi><span>${St[n.code]||"ملاحظة مرتبطة بدليل"}</span><bdi dir="ltr">${n.events.map(c=>"E"+c).join(" → ")}</bdi></div>`).join("")||'<p class="blank">لم تتعرّف القواعد على نمط من الأنماط المدعومة. لا يعني ذلك خلو العمل من الأخطاء.</p>'}</div>`,g("localName").textContent=Ge[i.file-1]||""}function Ye(){G++;let e=W();for(let r of We())e.ingest(JSON.stringify(r));de(e.finish(),!0)}g("sample").onclick=Ye;g("pick").onclick=()=>g("files").click();g("files").onchange=async()=>{let e=[...g("files").files];if(g("files").value="",!e.length)return;let r=++G;if(e.length>60||e.some(i=>i.size>12e6)||e.reduce((i,s)=>i+s.size,0)>48e6){g("notice").className="warn",g("notice").textContent="تجاوز الاختيار حدود القراءة. بقيت المجموعة السابقة دون تغيير."+($.synthetic?" المعروض مثال اصطناعي.":"");return}let t=W();for(let i=0;i<e.length;i++){g("notice").textContent="قراءة الملف "+(i+1)+" من "+e.length;let s="";try{s=await e[i].text()}catch{}if(r!==G)return;t.ingest(s)}de(t.finish(),!1,e.map(i=>i.name))};Ye();})();
+
+    </script>
+  </body>
+</html>

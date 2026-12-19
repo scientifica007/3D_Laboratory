@@ -1,3 +1,4 @@
+import { learning } from "./learning.mjs";
 // Session evidence. Only in-app commands are accepted. Never record free typing or screen content.
 import { compareReadings, onScale } from "./meter.mjs";
 import { roomAt } from "./plan.mjs";
@@ -84,7 +85,7 @@ export function traceOK(t, len) {
     )
   );
 }
-export function summarize(events) {
+export function summarize(events, decisions = []) {
   const tally = {},
     doses = {},
     zones = [],
@@ -134,10 +135,15 @@ export function summarize(events) {
     if (e.type === "denied")
       attempts.push({ id: e.id, action: e.target, reason: e.after.reason });
   }
+  const review = learning(events, decisions);
+  for (const entry of review.ph.refusals)
+    attempts.push({ ...entry, method: "PH-01" });
+  attempts.sort((a, b) => a.id - b.id);
   return {
     first: events[0]?.time,
     last: events.at(-1)?.time,
     events: events.length,
+    ...review,
     tally,
     zones,
     doses,
@@ -212,7 +218,9 @@ export function validateActivity(d) {
   if (
     !d ||
     d.schema !== 1 ||
-    !["0.1.0", "0.2.0", "0.3.0", "0.4.0", "0.5.0"].includes(d.version) ||
+    !["0.1.0", "0.2.0", "0.3.0", "0.4.0", "0.5.0", "0.6.0"].includes(
+      d.version,
+    ) ||
     !Array.isArray(d.events) ||
     !d.events.length ||
     d.events.length > 50000 ||
@@ -265,6 +273,14 @@ export function validateActivity(d) {
       typeof e.after === "object" &&
       e.before &&
       typeof e.before === "object" &&
+      (e.type !== "potentiometry" ||
+        (e.target === "PH-01" &&
+          typeof e.before.action === "string" &&
+          typeof e.after.code === "string" &&
+          typeof e.after.accepted === "boolean" &&
+          Number.isInteger(e.after.probe) &&
+          Number.isFinite(e.after.used) &&
+          Number.isFinite(e.after.discarded))) &&
       (e.type !== "measure" ||
         (Number.isFinite(e.after.result) && recordedLevels(e.after))) &&
       (e.type !== "dose" ||

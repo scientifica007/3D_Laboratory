@@ -1,17 +1,39 @@
 {
-  "version": "0.5.0",
+  "version": "0.6.0",
+  "phMatrix": {
+    "version": "0.6.0",
+    "synthetic": true,
+    "levels": 322,
+    "runs": 3220,
+    "issued": 1288,
+    "blocked": 1932,
+    "restored": 3220,
+    "maxError": 0,
+    "groups": {
+      "normal": 322,
+      "reverse": 322,
+      "wide": 322,
+      "wrongInterval": 322,
+      "weak": 322,
+      "drift": 322,
+      "missing": 322,
+      "single": 322,
+      "late": 322,
+      "repair": 322
+    }
+  },
   "synthetic": true,
-  "runtimeSha256": "a2cf44a64ae25677825b63e4674c0e46223d49ae0d61daa636b1d5526e412801",
+  "runtimeSha256": "c3f12820ece8ed0b4a40ea38a85e8aa9b19bfb3131b52f183d59d428ca1361b7",
   "unit": {
-    "tests": 88,
-    "pass": 88,
+    "tests": 106,
+    "pass": 106,
     "fail": 0,
     "cancelled": 0,
     "skipped": 0,
     "todo": 0
   },
   "matrix": {
-    "version": "0.5.0",
+    "version": "0.6.0",
     "synthetic": true,
     "runs": 1729,
     "authorized": 910,
@@ -38,36 +60,40 @@
     "firefox": {
       "version": "153.0",
       "functional": 79,
-      "review": 63,
+      "review": 68,
+      "ph": 31,
+      "study": 19,
       "offline": true,
       "errors": 0,
       "externalRequests": 0,
-      "repeatedVisits": 48,
+      "repeatedVisits": 64,
       "storageRecovery": true,
       "motionFPS": {
-        "balanced": 38.06,
-        "low": 50.57
+        "balanced": 29.74,
+        "low": 40.68
       }
     },
     "chromium": {
       "version": "141.0.7390.0",
       "functional": 79,
-      "review": 63,
+      "review": 68,
+      "ph": 31,
+      "study": 19,
       "offline": true,
       "errors": 0,
       "externalRequests": 0,
-      "repeatedVisits": 48,
+      "repeatedVisits": 64,
       "storageRecovery": true,
       "motionFPS": {
-        "balanced": 7.38,
-        "low": 12.81
+        "balanced": 7.27,
+        "low": 12.95
       }
     }
   },
   "historical": {
-    "version": "0.5.0",
+    "version": "0.6.0",
     "synthetic": true,
-    "checkpoints": 164,
+    "checkpoints": 208,
     "sources": {
       "0.1.0": {
         "checks": 40,
@@ -88,6 +114,11 @@
         "checks": 44,
         "issued": 1,
         "held": 3
+      },
+      "0.5.0": {
+        "checks": 44,
+        "issued": 1,
+        "held": 3
       }
     }
   },
@@ -99,10 +130,11 @@
     "teaching value and transfer",
     "independent scientific validation"
   ],
+  "studySha256": "dfdc1d204f4b3b9f5bbc2ffee7df891208e53bb105de716c4be4e5392e4e6093",
   "geometry": {
     "rooms": 20,
     "doors": 28,
-    "stops": 32,
+    "stops": 33,
     "targets": 61,
     "pitch": 0.25,
     "reachableCells": 41622
@@ -110,18 +142,23 @@
   "functionalChecksPassed": true,
   "allMotionSamplesAt60FPS": false,
   "evidenceSha256": {
-    "chromium-motion.json": "8093f1820e2caf03492b77b69cfa2cd3fa5fcf66e86d3d5132a8d7ecb503c0fd",
-    "chromium-paths.json": "589936db470792520ae03938de057df3d38d1950a1d860c67f3b0023646cff9e",
-    "chromium-round.json": "06723cafc200f7c7d5e1749d6d3c70c3275025ef5fe5511e2b45927a5f88adde",
-    "chromium-storage.json": "dfb71ce47754d4d635fc2fc82b5a14f83d90584c374425ca3203a97344c1d823",
-    "chromium.json": "ef3179afdaf0158cf50f160d70be15e605ac4d2c01d9b1f75fe51e64630ad534",
-    "firefox-motion.json": "bcdee71981602c2ccaf720cca07af8ce1f1545154f27fb99c8668746e89eb12b",
-    "firefox-paths.json": "589936db470792520ae03938de057df3d38d1950a1d860c67f3b0023646cff9e",
-    "firefox-round.json": "d952df54b7d1d56a5fbfbb35f264c2ab9c88478c8d95f0e51a9bb917b3fdd318",
-    "firefox-storage.json": "acdf6c2a7ebc4786cbd304a813a45116caea0cec2146b4e840063753d9b24784",
-    "firefox.json": "9b04f78d5c3f3e22802ecb1c9425a2f30ed5e3a44b82d57a0c44b98a7c04770c",
-    "migration.json": "afca7d1fb805dfd23ed03e5938a593c439b588734e3cf1a8fae50711d1881947",
-    "regression.json": "e292cdb59eae47d2dc10e05eaf7599a8cd6411b68b3ab61047fa66fbd2387b64",
-    "unit-tests.txt": "33fcdd67a813aa0ba81176f2f0238448d92f7b6898444dacf46925edd1fe1c04"
+    "chromium-motion.json": "ff00fdb2ed33f00f157bd94784470b2848d7e8c74e413e844e6bc27594aae37d",
+    "chromium-paths.json": "9af3b6929827562e8e4f3cd39dabf299ea6c5afb75bbf22320009f6f0e9d6432",
+    "chromium-ph.json": "be5d6a5dc1249664ee72ac452ae543385c2bfce2212bcdf734061d46e01e645b",
+    "chromium-round.json": "9dbd55388908f3a5cad91f65b0fb80475e724db242b310f071db9d404c4464cd",
+    "chromium-storage.json": "89e700d620d0084364d5ef56dce5d492ba8fbdb1e1b7cb8a894cf29711beef5d",
+    "chromium-study.json": "e57871e02ea2f10070facb1bd08ef2a0eb84b4ac333c69de3f0a5346a38516b3",
+    "chromium.json": "115240e7bac887bd3bded47e66380c9eb61b0313049aef746b9b4e6250c11dfe",
+    "firefox-motion.json": "92a159fe3398d44894692c362dce4b6736ce0a583ec8f32fdc129a5ddfc58ae2",
+    "firefox-paths.json": "9af3b6929827562e8e4f3cd39dabf299ea6c5afb75bbf22320009f6f0e9d6432",
+    "firefox-ph.json": "6a87abd84bcc055f39493bccf3284125af9cf49d6165d856b880844c238b3f78",
+    "firefox-round.json": "57a7f3bfa4f0240f8e633de2c76fcc9736b7be9013c94d7b26640cfd260f0007",
+    "firefox-storage.json": "977bb10b0781d2f60d45241f1668274a46122c1009381afab784cadcf621e09d",
+    "firefox-study.json": "11b70c684a59cef0149c3b9571ebeb729194a9db1eff2707d3f59c73fe32fbc5",
+    "firefox.json": "4b3ee13f63c8bfe92aec45776cb6213efd0ad06f47ad9330317f461bd5d4a04f",
+    "migration.json": "de99c04e49a0a7fba599f2c2df14f596c06e21deb4093c774468fbe0c2cd77a5",
+    "ph-regression.json": "761838debab0a05ee2650794be4a529e52248bdcdf4c44e593837697db9ca7d4",
+    "regression.json": "1f3f10a8442944d9ec97bda4f5874b7e41ea27f82df38b590bb3721a90f1caaf",
+    "unit-tests.txt": "81875ade9700888ee12601fdfde5fd25ead041787d12d7565e2f6478da292ac8"
   }
 }

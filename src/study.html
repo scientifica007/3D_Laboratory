@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'"
+    />
+    <title>VIRTULAB 3D · مراجعة جلسات التدريب</title>
+    <style>
+      /*STYLE*/
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <div class="logo" dir="ltr">
+          <svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true">
+            <g transform="skewX(-14) translate(7 0)">
+              <path d="M2 15h7v16H2z" fill="#fff" />
+              <path d="M12 8h7v23h-7z" fill="#2aceb8" />
+              <path d="M22 2h7v29h-7z" fill="#71e8cf" />
+            </g></svg
+          >VIRTULAB <b>3D</b>
+        </div>
+        <span class="tag">مراجعة محلية للمكوّن</span
+        ><span dir="ltr">v0.6.0</span>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="intro">
+        <div>
+          <h1>مراجعة جلسات التدريب</h1>
+          <p>
+            قارن القرارات وتتبع المحاولات والتصحيحات في سجلات النشاط أو النسخ
+            الاحتياطية.
+          </p>
+        </div>
+        <div class="actions">
+          <button type="button" id="pick">اختيار ملفات JSON</button
+          ><button id="sample" class="light">مثال توضيحي</button>
+          <input
+            hidden
+            id="files"
+            type="file"
+            multiple
+            accept=".json,application/json"
+          />
+        </div>
+      </div>
+      <div id="notice" aria-live="polite"></div>
+      <div id="results"></div>
+      <footer>
+        <details>
+          <summary>كيف تُقرأ هذه الأعداد؟</summary>
+          <p>
+            تمثّل الأعداد جلسات وقد تخص عدة جلسات شخصًا واحدًا. يُحسب كل معرّف
+            جلسة مرة واحدة. عند تعدد النسخ يحتفظ البرنامج بأطول سجل إذا اتفقت
+            بدايات الأحداث والقرارات. يعزل النسخ المتعارضة ويستبعد المواقف
+            المجهزة والملفات غير المدعومة. تقارن الأداة الوقائع المهنية فقط.
+          </p>
+          <p>
+            يعني «للمراجعة» وجود ملاحظة مثل حجب طلب إصدار أو خلل في التحقّق.
+            «تصحيح لاحق» يشمل قبول قراءة بعد الانتظار أو عودة الإصدار بعد حجب.
+            يمكن أن تظهر الجلسة في الفئتين معًا. لا تثبت الملاحظة ارتكاب
+            المتكوّن خطأ أو بلوغه الكفاءة. ترمز الشرطة إلى غياب البيانات. افتح
+            رقم الواقعة في مراجعة الجلسة بالمحاكي للاطلاع على تفاصيلها.
+          </p>
+          <p>
+            تضم قائمة الحجب الأسباب المسجّلة التي تتعرّف عليها الأداة عند طلب
+            الإصدار. يُعد السبب مرة واحدة لكل جلسة ولو تكرر، بما في ذلك الحجب
+            الذي تلاه تصحيح. اضغط السبب لتصفية القائمة، واضغطه ثانية لإلغاء
+            التصفية. تعرض البطاقة أحدث 30 سبب حجب مع آخر مرجعين لكل منها وأحدث
+            150 ملاحظة. يشمل التصدير المجموعة كاملة ولا يقتصر على الصفوف
+            المرشحة.
+          </p>
+        </details>
+        <p>
+          تبقى الملفات في ذاكرة الصفحة. كل اختيار يستبدل المجموعة الحالية. حتى
+          60 ملفًا وبمجموع 48 ميغابايت، بحد أقصى 12 ميغابايت للملف. يستبعد
+          التصدير أسماء الملفات والنصوص الحرّة ومعرّفات الجلسات. راجع الملخص قبل
+          مشاركته.
+        </p>
+      </footer>
+    </main>
+    <script>
+      /*SCRIPT*/
+    </script>
+  </body>
+</html>

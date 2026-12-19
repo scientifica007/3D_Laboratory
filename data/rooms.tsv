@@ -1,10 +1,10 @@
 ID	العربية	Français	English	x_min	z_min	x_max	z_max	m²	نوع التجهيز	النطاق
 ADM	البهو والاستقبال	Accueil	Main lobby	-6	9	6	20	132	L2	واجهة وردهة ومكتب وانتظار وتوجيه
-SMP	استقبال العينات	Réception des échantillons	Sample intake	6	9	15	20	99	L3	طلب TH واحد وفحص قرار وتوزيع، ثلاجة وطباعة للعرض
+SMP	استقبال العينات	Réception des échantillons	Sample intake	6	9	15	20	99	L3	طلب مشترك للصلابة والأسّ الهيدروجيني وفحص الهوية والتوزيع، ثلاجة وطباعة للعرض
 STO	مخزن اللوازم	Magasin	Supplies	-15	9	-6	20	99	L2	رفوف وخزانة ودرج عاملان، تخزين محدود بمواضع
 TRN	قاعة التكوين	Formation	Training	-25	9	-15	20	110	L1	مقاعد وحواسيب
 QMS	إدارة الجودة	Qualité	Quality office	15	9	25	20	110	L1	مكاتب بلا إجراءات جودة عاملة
-CHM	التحاليل الفيزيوكيميائية	Physico-chimie	Physical chemistry	2.5	-7	14	5	138	L3	منضدة متعددة الأغراض، طلب صلابة وتمرينان حسابيان مستقلان
+CHM	التحاليل الفيزيوكيميائية	Physico-chimie	Physical chemistry	2.5	-7	14	5	138	L3	منضدة متعددة الأغراض، قياس الصلابة والأس الهيدروجيني وتمرينان حسابيان مستقلان
 PRE	تحضير العينات	Préparation	Preparation	-14	-7	-2.5	5	138	L2	سطح لوضع الأدوات، تجهيزات معاينة
 WSH	غسل الزجاجيات	Laverie	Glassware wash	-25	-1	-14	5	66	L1	أحواض للعرض
 MET	المترولوجيا	Métrologie	Metrology	-25	-7	-14	-1	66	L1	ميزان وتجهيزات عرض

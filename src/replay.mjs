@@ -1,3 +1,4 @@
+import { learningView, eventPH } from "./learningview.mjs";
 import { readingNote } from "./burette.mjs";
 import { delivered } from "./meter.mjs";
 import {
@@ -10,6 +11,7 @@ import {
 import { esc, b, field, planSvg, rules } from "./ui.mjs";
 import { zones } from "./plan.mjs";
 const names = {
+  potentiometry: ["قياس الأسّ الهيدروجيني", "Potentiométrie", "pH measurement"],
   meter: ["نمط قراءة السحاحة", "Mode de lecture", "Reading mode"],
   linkRecord: ["مطابقة الوثائق", "Vérification du dossier", "Record check"],
   initial: ["قراءة البداية", "Lecture initiale", "Initial reading"],
@@ -242,7 +244,7 @@ function mapAt(rows, index, n) {
 export function mountReplay(host, source, n = 0, external = false) {
   const d = validateActivity(source),
     all = sequence(d),
-    sum = summarize(d.events);
+    sum = summarize(d.events, d.decisions);
   const lang = (a, f, e) => [a, f, e][n] || a;
   const L = (o) => (Array.isArray(o) ? o[n] : "");
   const details = {
@@ -276,6 +278,7 @@ export function mountReplay(host, source, n = 0, external = false) {
   const info = external
     ? lang("ملف للقراءة فقط", "Fichier en lecture seule", "Read-only file")
     : lang("الجلسة الحالية", "Session en cours", "Current session");
+  const refused = new Set(sum.attempts.map((a) => a.id));
   const doses = d.events.filter((e) => e.type === "dose");
   const counts = [...new Set(doses.map((e) => e.after.amount))]
     .filter((v) => typeof v === "number")
@@ -302,9 +305,12 @@ export function mountReplay(host, source, n = 0, external = false) {
     ) +
     kpi(sum.events, lang("أحداث", "Événements", "Events")) +
     kpi(doses.length, lang("إضافات", "Ajouts", "Doses")) +
-    kpi(sum.tally.measure || 0, lang("قراءات", "Mesures", "Readings")) +
     kpi(
-      ["0.3.0", "0.4.0", "0.5.0"].includes(d.version)
+      (sum.tally.measure || 0) + sum.ph.samples.length,
+      lang("قراءات", "Mesures", "Readings"),
+    ) +
+    kpi(
+      ["0.3.0", "0.4.0", "0.5.0", "0.6.0"].includes(d.version)
         ? sum.attempts.length
         : "—",
       lang(
@@ -314,6 +320,7 @@ export function mountReplay(host, source, n = 0, external = false) {
       ),
     ) +
     "</div>" +
+    learningView(sum, lang) +
     '<div class="rp-tools"><strong>' +
     label +
     '</strong><select aria-label="' +
@@ -322,6 +329,7 @@ export function mountReplay(host, source, n = 0, external = false) {
     tab("all", lang("كل الوقائع", "Tout", "All entries")) +
     tab("key", lang("المحطات الأساسية", "Étapes clés", "Highlights")) +
     tab("dose", batch) +
+    tab("potentiometry", "PH-01") +
     tab("review", q) +
     tab("denied", lang("المحاولات المرفوضة", "Refus", "Rejected attempts")) +
     tab(
@@ -357,7 +365,7 @@ export function mountReplay(host, source, n = 0, external = false) {
       "Positions observées. La durée inclut les pauses. Aucune intention déduite.",
       "Observed positions only. Pauses are included. No intent is inferred.",
     ) +
-    (d.trace && ["0.3.0", "0.4.0", "0.5.0"].includes(d.version)
+    (d.trace && ["0.3.0", "0.4.0", "0.5.0", "0.6.0"].includes(d.version)
       ? " · " +
         b(d.trace.rows.length + " T") +
         (d.trace.dropped
@@ -462,6 +470,7 @@ export function mountReplay(host, source, n = 0, external = false) {
         : lang("آلية", "Auto", "Auto");
     if (e.type === "aim")
       detail = field(lang("المستوى", "Niveau", "Level"), b(delta.eye));
+    if (e.type === "potentiometry") detail = eventPH(e, lang);
     if (e.type === "exercise")
       detail =
         field(b(e.target), b(delta.expected + " " + delta.unit)) +
@@ -585,13 +594,16 @@ export function mountReplay(host, source, n = 0, external = false) {
               : f === "review"
                 ? [
                     "decision",
+                    "potentiometry",
                     "measure",
                     "initial",
                     "exercise",
                     "control",
                     "empty",
                   ].includes(r.type)
-                : r.type === f),
+                : f === "denied"
+                  ? !r.seq && refused.has(r.id)
+                  : r.type === f),
         ),
         0,
       );
@@ -623,7 +635,7 @@ export function mountReplay(host, source, n = 0, external = false) {
   };
   const click = (ev) => {
     const a = ev.target.closest("button");
-    if (!a || !pool.length) return;
+    if (!a || (!pool.length && !a.dataset.eid)) return;
     const k = a.dataset;
     if (k.step === "0") {
       if (timer) return stop();
@@ -641,6 +653,8 @@ export function mountReplay(host, source, n = 0, external = false) {
     stop();
     if (k.eid) {
       filter.value = "all";
+      const expanded = a.closest(".learning");
+      if (expanded) expanded.open = false;
       return set(
         all,
         all.findIndex((r) => r.id === Number(k.eid)),
@@ -661,7 +675,11 @@ export function mountReplay(host, source, n = 0, external = false) {
     host.removeEventListener("click", click);
     scrub.removeEventListener("input", input);
   };
-  const lastDecision = d.decisions.at(-1)?.id;
+  const lastDecision = Math.max(
+    d.decisions.at(-1)?.id || 0,
+    d.events.findLast((e) => e.type === "potentiometry" && e.after.choice)
+      ?.id || 0,
+  );
   set(
     all,
     lastDecision ? all.findIndex((e) => e.id === lastDecision) : all.length - 1,

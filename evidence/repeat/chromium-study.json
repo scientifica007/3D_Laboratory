@@ -1,0 +1,29 @@
+{
+  "synthetic": true,
+  "engine": "chromium",
+  "version": "141.0.7390.0",
+  "offline": true,
+  "errors": [],
+  "sha256": "dfdc1d204f4b3b9f5bbc2ffee7df891208e53bb105de716c4be4e5392e4e6093",
+  "assertions": [
+    "Labelled example",
+    "Control omission filter with links",
+    "Clear cause filter",
+    "Repair filter",
+    "Drilldown to linked observations",
+    "Dual-method selection",
+    "Longest matching prefix and order-independent key comparison",
+    "Exclude malformed, review and prepared files",
+    "Count each session once per known reason",
+    "Do not export names, IDs or free text",
+    "Reject supplied summaries",
+    "Printed view excludes filenames",
+    "Narrow screen without horizontal overflow",
+    "Both divergent branches excluded",
+    "Legacy missing attempt count stays unknown",
+    "Batch size limit preserves previous group",
+    "Clear discards group",
+    "Demo is separate",
+    "Offline without exceptions or external requests"
+  ]
+}

@@ -146,6 +146,7 @@ for (const r of rooms)
     ];
 // Door viewpoints remain on the corridor side, so a visit can start before crossing.
 export const viewpoints = {
+  "PH-01": [4.36, -2.58, 0, -0.27],
   "BAL-S": [12.85, 18.54, 0, -0.24],
   "STO-N": [-10.5, 6.65, Math.PI, 0.09],
   "MB-ENTRY": [22.75, -8.95, 0, 0.005],

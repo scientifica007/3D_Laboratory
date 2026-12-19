@@ -8,6 +8,7 @@ import {
   receive,
   carry,
   operate,
+  operatePH,
   record,
   decide,
   version,
@@ -151,6 +152,51 @@ export const cases = [
       "Can you audit this report from the evidence?",
     ],
   ],
+
+  [
+    "bracket",
+    "PH-01",
+    "ph",
+    ["اختيار المنظّم", "Choix du tampon", "Buffer choice"],
+    [
+      "اختر النقطة الثانية. هل يوضح الجهاز المجال المطلوب؟",
+      "Choisir le second point. Plage claire ?",
+      "Select the second point. Is the range clear?",
+    ],
+  ],
+  [
+    "probe",
+    "PH-01",
+    "ph",
+    ["استجابة القطب", "Réponse de la sonde", "Probe response"],
+    [
+      "هل تكشف المعايرة ضعف الاستجابة بوضوح؟",
+      "La pente faible est-elle visible ?",
+      "Is the weak response evident?",
+    ],
+  ],
+  [
+    "independent",
+    "PH-01",
+    "ph",
+    ["التحقّق المستقل", "Contrôle indépendant", "Independent check"],
+    [
+      "الميل مقبول والتحقّق فاشل. هل تستطيع تفسير قرارك؟",
+      "Pente correcte, contrôle refusé. Décision justifiable ?",
+      "Valid slope but failed check. Can you defend your decision?",
+    ],
+  ],
+  [
+    "parallel",
+    "PH-01",
+    "journal",
+    ["نتيجتان لعينة واحدة", "Deux résultats", "Paired results"],
+    [
+      "هل يميّز السجل أدلة الصلابة عن أدلة pH؟",
+      "Le journal sépare-t-il TH et pH ?",
+      "Does the log separate hardness and pH evidence?",
+    ],
+  ],
 ].map(([key, place, pane, name, prompt], index) => ({
   key,
   place,
@@ -202,7 +248,7 @@ export function makeCase(index) {
         manual ? volume : undefined,
       );
   }
-  if (place !== "CHM") {
+  if (place !== "CHM" && place !== "PH-01") {
     move(place);
     if (key === "space") {
       s.world.open["D-STO-N"] = true;
@@ -217,6 +263,37 @@ export function makeCase(index) {
     move("CHM");
     s.world.ppe = true;
     record(s, "protection", "PPE", { active: false }, { active: true });
+    if (place === "PH-01") {
+      if (key === "parallel") {
+        run("control", 10);
+        run("sample", 13.9);
+        run("sample", 13.95);
+        decide(s, "issue", 75, "");
+      }
+      move(place);
+      const ph = (k) => operatePH(s, k, k === "read" ? 1800 : 0);
+      const read = (m) => {
+        ph("rinse");
+        ph(m);
+        ph("read");
+      };
+      if (key === "probe") ph("weak");
+      if (["independent", "parallel"].includes(key)) ph("drift");
+      read("b7");
+      if (key === "bracket") ph("rinse");
+      else read("b10");
+      if (["independent", "parallel"].includes(key)) read("check");
+      if (key === "parallel") {
+        ph("hold");
+        ph("replace");
+        read("b7");
+        read("b10");
+        read("check");
+        read("sample");
+        read("sample");
+        ph("issue");
+      }
+    }
     if (key === "valve" || key === "scale") {
       run("control", 10);
       run("sample", key === "valve" ? 13.75 : 13.9, "open", key === "scale");
@@ -251,6 +328,16 @@ export function preflight(walls, targets) {
       if (blocked(p[0], p[1], walls, s.world.open) || !conserved(s))
         throw Error("position");
       const validation = {
+        bracket: () =>
+          near.includes("PH-01") && s.ph.clean && s.ph.points.length === 1,
+        probe: () => near.includes("PH-01") && s.ph.fit && !s.ph.fit.slopeOK,
+        independent: () =>
+          near.includes("PH-01") && s.ph.fit?.slopeOK && !s.ph.check.valid,
+        parallel: () =>
+          near.includes("PH-01") &&
+          s.ph.report?.issued &&
+          s.decisions[0].issued &&
+          s.lab.stock.sample === 350,
         space: () => s.world.open["D-STO-N"] && near.includes("D-STO-N"),
         balance: () => near.includes("BAL-S"),
         reach: () =>
@@ -299,15 +386,7 @@ export function preflight(walls, targets) {
   };
 }
 // The compact path does not silently skip or rate unvisited stations.
-export const focusKeys = [
-  "space",
-  "asset",
-  "valve",
-  "scale",
-  "fault",
-  "block",
-  "pass",
-];
+export const focusKeys = ["bracket", "probe", "independent", "parallel"];
 
 export const freshRound = () => ({
   format: "virtulab-review-v1",
@@ -435,6 +514,7 @@ export function remember(a, visit, s, quality, frames, rating = null) {
           }
         : {}),
       ...([
+        "potentiometry",
         "linkRecord",
         "valve",
         "initial",
@@ -446,7 +526,12 @@ export function remember(a, visit, s, quality, frames, rating = null) {
         "select",
         "meter",
       ].includes(e.type)
-        ? { details: e.after }
+        ? {
+            details: e.after,
+            ...(e.type === "potentiometry"
+              ? { action: e.before.action, elapsed: e.before.elapsed }
+              : {}),
+          }
         : {}),
     })),
     interaction: rows.slice(-75),

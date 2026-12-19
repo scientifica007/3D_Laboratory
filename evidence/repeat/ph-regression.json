@@ -1,0 +1,22 @@
+{
+  "version": "0.6.0",
+  "synthetic": true,
+  "levels": 322,
+  "runs": 3220,
+  "issued": 1288,
+  "blocked": 1932,
+  "restored": 3220,
+  "maxError": 0,
+  "groups": {
+    "normal": 322,
+    "reverse": 322,
+    "wide": 322,
+    "wrongInterval": 322,
+    "weak": 322,
+    "drift": 322,
+    "missing": 322,
+    "single": 322,
+    "late": 322,
+    "repair": 322
+  }
+}
